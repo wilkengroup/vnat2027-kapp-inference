@@ -1,0 +1,563 @@
+RID	Name
+EX_15361	Exchange pyruvate
+DF_15361	Diffusion pyruvate
+DF_37721	Diffusion D-fructose
+EX_58332	Exchange a CDP-1,2-diacyl-sn-glycerol
+EX_16881	Exchange indole
+DF_58591	Diffusion S-sulfanyl-L-cysteine
+PERM_60530	Permease Fe(II)-heme o
+DF_60873	Diffusion 2',3'-cyclophospho-UMP
+SYM_15378_57926	Symport H(+)::L-threonine
+DF_35235	Diffusion L-cysteine
+DF_16450	Diffusion 2'-deoxyuridine
+DF_16235	Diffusion guanine
+PERM_597326	Permease pyridoxal 5'-phosphate
+EX_40886	Exchange beta-L-arabinopyranose
+DF_57499	Diffusion 2-oxoadipate
+EX_13941	Exchange carbamate
+DF_16708	Diffusion adenine
+ABC_29034	Transport Fe(3+) ABC
+EX_16335	Exchange adenosine
+DF_60837	Diffusion 2',3'-cyclophospho-GMP
+PTS_17992	Transport sucrose PTS
+DF_85130	Diffusion 7,8-dihydroxanthopterin
+DF_57926	Diffusion L-threonine
+PERM_18333	Permease D-arabinitol
+PERM_17368	Permease hypoxanthine
+DF_29101	Diffusion Na(+)
+EX_597326	Exchange pyridoxal 5'-phosphate
+EX_18408	Exchange adenosylcob(III)alamin
+SYM_15378_16235	Symport H(+)::guanine
+DF_16301	Diffusion nitrite
+SYM_15378_58315	Symport H(+)::L-tyrosine
+EX_16004	Exchange (R)-lactate
+EX_17562	Exchange cytidine
+ANTI_15589_29991	Antiport (S)-malate::L-aspartate
+ABC_60344	Transport heme b ABC
+EX_15343	Exchange acetaldehyde
+DF_17775	Diffusion urate
+ABC_60039	Transport L-proline ABC
+DF_58375	Diffusion trans-4-hydroxy-L-proline
+DF_15354	Diffusion choline
+SYM_15378_57844	Symport H(+)::L-methionine
+EX_62501	Exchange folate
+PERM_58591	Permease S-sulfanyl-L-cysteine
+EX_58315	Exchange L-tyrosine
+DF_59888	Diffusion 4-aminobutanoate
+ABC_58359	Transport L-glutamine ABC
+SYM_16235_29101	Symport guanine::Na(+)
+DF_28061	Diffusion alpha-D-galactose
+PERM_58033	Permease 2-phosphoglycolate
+DF_18276	Diffusion H2
+EX_78449	Exchange O-(S-malonylpantetheine-4'-phosphoryl)-L-serine residue
+EX_16708	Exchange adenine
+DF_60879	Diffusion 2',3'-cyclophospho-AMP
+EX_46911	Exchange L-ornithine
+EX_76565	Exchange 2-aminoprop-2-enoate
+PERM_29083	Permease N-methyl-L-glutamate
+ABC_507393	Transport taurine ABC
+SYM_15378_16004	Symport H(+)::(R)-lactate
+EX_58000	Exchange D-glutamine
+DF_15562	Diffusion D-threo-isocitrate
+EX_189750	Exchange ophthalmate
+PERM_57702	Permease N-acetyl-L-phenylalanine
+DF_62286	Diffusion dIDP
+DF_58723	Diffusion D-glucosamine
+PERM_61402	Permease ITP
+ANTI_15378_57762	Antiport H(+)::L-valine
+SYM_17568_29101	Symport uracil::Na(+)
+PERM_27689	Permease decanoate
+ABC_57844	Transport L-methionine ABC
+ABC_16199	Transport urea ABC
+PERM_16881	Permease indole
+EX_16450	Exchange 2'-deoxyuridine
+DF_61314	Diffusion XTP
+PERM_58585	Permease L-allo-threonine
+EX_25646	Exchange octanoate
+EX_16808	Exchange 2-dehydro-D-gluconate
+ABC_33384	Transport L-serine ABC
+DF_17562	Diffusion cytidine
+ABC_326268	Transport putrescine ABC
+DF_58033	Diffusion 2-phosphoglycolate
+PERM_13705	Permease acetoacetate
+EX_16236	Exchange ethanol
+ABC_29991	Transport L-aspartate ABC
+EX_62423	Exchange (2-hydroxyphenyl)acetate
+PERM_57451	Permease 7,8-dihydrofolate
+DF_29034	Diffusion Fe(3+)
+SYM_15378_32551	Symport H(+)::L-lysine
+EX_67138	Exchange UDP-N-acetyl-alpha-D-galactosamine
+DF_67138	Diffusion UDP-N-acetyl-alpha-D-galactosamine
+ANTI_57287_57288	Antiport CoA::acetyl-CoA
+DF_58140	Diffusion tetrahydropteroyltri-L-glutamate
+EX_58140	Exchange tetrahydropteroyltri-L-glutamate
+DF_2181	Diffusion L-fucose
+ANTI_15378_29101_NhaC	Antiporter Na/H (NhaC)
+EX_36464	Exchange (R)-mevalonate
+PERM_25646	Permease octanoate
+PERM_17562	Permease cytidine
+DF_29484	Diffusion (S)-4,5-dihydroxypentane-2,3-dione
+EX_18276	Exchange H2
+EX_64479	Exchange O-(pantetheine-4'-phosphoryl)-L-serine residue
+PERM_35491	Permease L-cystine
+ABC_58045	Transport L-isoleucine ABC
+EX_57834	Exchange spermidine
+PERM_65040	Permease UDP-2-acetamido-2-deoxy-alpha-D-glucuronate
+EX_15934	Exchange 5-amino-6-(D-ribitylamino)uracil
+PERM_18107	Permease xanthosine
+DF_140629	Diffusion dialurate
+EX_15589	Exchange (S)-malate
+PERM_76565	Permease 2-aminoprop-2-enoate
+PERM_28061	Permease alpha-D-galactose
+DF_27689	Diffusion decanoate
+EX_60877	Exchange 2',3'-cyclophospho-CMP
+EX_62414	Exchange biotinyl-5'-AMP
+PERM_16450	Permease 2'-deoxyuridine
+EX_17712	Exchange xanthine
+DF_60877	Diffusion 2',3'-cyclophospho-CMP
+DF_16810	Diffusion 2-oxoglutarate
+DF_189750	Diffusion ophthalmate
+EX_58033	Exchange 2-phosphoglycolate
+PERM_29484	Permease (S)-4,5-dihydroxypentane-2,3-dione
+SYM_15589_29101	Symport (S)-malate::Na(+)
+EX_17378	Exchange D-glyceraldehyde
+PERM_16750	Permease guanosine
+EX_18391	Exchange D-gluconate
+SYM_15378_57597	Symport H(+)::sn-glycerol 3-phosphate
+DF_16651	Diffusion (S)-lactate
+PERM_18408	Permease adenosylcob(III)alamin
+DF_33384	Diffusion L-serine
+EX_57427	Exchange L-leucine
+DF_58332	Diffusion a CDP-1,2-diacyl-sn-glycerol
+EX_32551	Exchange L-lysine
+EX_16040	Exchange cytosine
+SYM_15378_60039	Symport H(+)::L-proline
+DF_57288	Diffusion acetyl-CoA
+EX_29805	Exchange glycolate
+EX_57912	Exchange L-tryptophan
+DF_27551	Diffusion 5-methylcytosine
+PERM_59888	Permease 4-aminobutanoate
+DF_57416	Diffusion D-alanine
+PERM_17310	Permease pyridoxal
+PERM_17790	Permease methanol
+SYM_15378_17568	Symport H(+)::uracil
+EX_18262	Exchange dodecanoate
+SYM_29101_29991	Symport Na(+)::L-aspartate
+PTS_506227	Transport N-acetyl-D-glucosamine PTS
+DF_32551	Diffusion L-lysine
+EX_57433	Exchange sarcosine
+EX_82735	Exchange pimeloyl-pantetheine-4-phosphorylserine methyl ester residue
+EX_18107	Exchange xanthosine
+EX_16723	Exchange 4-methylsulfanyl-2-oxobutanoate
+EX_140629	Exchange dialurate
+DF_16723	Diffusion 4-methylsulfanyl-2-oxobutanoate
+SYM_15792_29101	Symport malonate::Na(+)
+PERM_60879	Permease 2',3'-cyclophospho-AMP
+EX_15562	Exchange D-threo-isocitrate
+DF_58045	Diffusion L-isoleucine
+PERM_16452	Permease oxaloacetate
+PERM_61386	Permease UDP-N-acetyl-alpha-D-muramoyl-L-alanyl-gamma-D-glutamyl-meso-2,6-diaminopimeloyl-D-alanyl-D-alanine
+PERM_17742	Permease 4-hydroxy-2-oxoglutarate
+PERM_58537	Permease cob(II)yrinate a,c diamide
+PERM_18276	Permease H2
+ANTI_15378_29101_NhaA	Antiporter Na/H (NhaA)
+EX_58045	Exchange L-isoleucine
+EX_58591	Exchange S-sulfanyl-L-cysteine
+EX_29033	Exchange Fe(2+)
+SYM_15378_57762	Symport H(+)::L-valine
+PERM_36464	Permease (R)-mevalonate
+EX_78845	Exchange malonyl-pantetheine-4-phosphorylserine methyl ester residue
+SYM_15378_35235	Symport H(+)::L-cysteine
+DF_16709	Diffusion pyridoxine
+DF_61386	Diffusion UDP-N-acetyl-alpha-D-muramoyl-L-alanyl-gamma-D-glutamyl-meso-2,6-diaminopimeloyl-D-alanyl-D-alanine
+SYM_15378_17632	Symport H(+)::nitrate
+EX_18333	Exchange D-arabinitol
+DF_57595	Diffusion L-histidine
+SYM_29101_60039	Symport Na(+)::L-proline
+EX_33542	Exchange thiosulfate
+PERM_57761	Permease pyridoxamine
+DF_76565	Diffusion 2-aminoprop-2-enoate
+EX_62346	Exchange L-rhamnopyranose
+EX_85130	Exchange 7,8-dihydroxanthopterin
+PERM_58772	Permease L-methionine (S)-S-oxide
+DF_17256	Diffusion 2'-deoxyadenosine
+EX_17632	Exchange nitrate
+PERM_17997	Permease N2
+SYM_15378_58045	Symport H(+)::L-isoleucine
+DF_17272	Diffusion propanoate
+ABC_57595	Transport L-histidine ABC
+EX_46994	Exchange D-arabinose
+SYM_15378_32682	Symport H(+)::L-arginine
+DF_58095	Diffusion L-phenylalanine
+PERM_17378	Permease D-glyceraldehyde
+DF_58351	Diffusion sirohydrochlorin
+DF_60039	Diffusion L-proline
+DF_18107	Diffusion xanthosine
+EX_65040	Exchange UDP-2-acetamido-2-deoxy-alpha-D-glucuronate
+EX_33384	Exchange L-serine
+DF_15740	Diffusion formate
+DF_58340	Diffusion O-acetyl-L-serine
+ABC_35235	Transport L-cysteine ABC
+EX_28061	Exchange alpha-D-galactose
+DF_18262	Diffusion dodecanoate
+PERM_16808	Permease 2-dehydro-D-gluconate
+EX_17154	Exchange nicotinamide
+SYM_15378_15678	Symport H(+)::(S)-allantoin
+DF_18408	Diffusion adenosylcob(III)alamin
+EX_29034	Exchange Fe(3+)
+DF_62346	Diffusion L-rhamnopyranose
+DF_57920	Diffusion norspermidine
+PERM_64479	Permease O-(pantetheine-4'-phosphoryl)-L-serine residue
+SYM_15378_58095	Symport H(+)::L-phenylalanine
+PERM_57416	Permease D-alanine
+ABC_57834	Transport spermidine ABC
+EX_58048	Exchange L-asparagine
+EX_33019	Exchange diphosphate
+DF_73709	Diffusion (2S)-hydroxybutanoate
+PERM_16842	Permease formaldehyde
+PERM_17172	Permease 2'-deoxyguanosine
+DF_15934	Diffusion 5-amino-6-(D-ribitylamino)uracil
+EX_57416	Exchange D-alanine
+EX_60879	Exchange 2',3'-cyclophospho-AMP
+DF_326268	Diffusion putrescine
+DF_57287	Diffusion CoA
+ABC_32551	Transport L-lysine ABC
+DF_2030	Diffusion 5-amino-4-imidazolecarboxyamide
+EX_507393	Exchange taurine
+PERM_17821	Permease thymine
+EX_58437	Exchange deamido-NAD(+)
+ABC_29033	Transport Fe(2+) ABC
+EX_17158	Exchange methylglyoxal
+PERM_13941	Permease carbamate
+PERM_73709	Permease (2S)-hydroxybutanoate
+ABC_57912	Transport L-tryptophan ABC
+PERM_16335	Permease adenosine
+EX_2030	Exchange 5-amino-4-imidazolecarboxyamide
+EX_17997	Exchange N2
+DF_57305	Diffusion glycine
+EX_16199	Exchange urea
+PERM_16763	Permease 2-oxobutanoate
+ANTI_15378_29101_NhaB	Antiporter Na/H (NhaB)
+EX_35235	Exchange L-cysteine
+EX_57761	Exchange pyridoxamine
+DF_28997	Diffusion 2'-deoxyinosine
+DF_17821	Diffusion thymine
+PERM_62501	Permease folate
+DF_17742	Diffusion 4-hydroxy-2-oxoglutarate
+DF_46994	Diffusion D-arabinose
+DF_25646	Diffusion octanoate
+PERM_17748	Permease thymidine
+ABC_32682	Transport L-arginine ABC
+DF_57912	Diffusion L-tryptophan
+DF_58585	Diffusion L-allo-threonine
+ANTI_29991_30031	Antiport L-aspartate::succinate
+DF_60530	Diffusion Fe(II)-heme o
+PERM_37721	Permease D-fructose
+EX_18022	Exchange thiocyanate
+EX_16899	Exchange D-mannitol
+PERM_78449	Permease O-(S-malonylpantetheine-4'-phosphoryl)-L-serine residue
+DF_65040	Diffusion UDP-2-acetamido-2-deoxy-alpha-D-glucuronate
+SYM_15354_15378	Symport choline::H(+)
+DF_15698	Diffusion 2'-deoxycytidine
+EX_16842	Exchange formaldehyde
+EX_58772	Exchange L-methionine (S)-S-oxide
+SYM_15378_57912	Symport H(+)::L-tryptophan
+PERM_78845	Permease malonyl-pantetheine-4-phosphorylserine methyl ester residue
+SYM_15378_57595	Symport H(+)::L-histidine
+DF_36464	Diffusion (R)-mevalonate
+SYM_29101_57926	Symport Na(+)::L-threonine
+PERM_58437	Permease deamido-NAD(+)
+DF_15678	Diffusion (S)-allantoin
+DF_32682	Diffusion L-arginine
+SYM_15378_58359	Symport H(+)::L-glutamine
+DF_15589	Diffusion (S)-malate
+SYM_17712_29101	Symport xanthine::Na(+)
+SYM_15378_16810	Symport H(+)::2-oxoglutarate
+EX_2181	Exchange L-fucose
+ANTI_15378_35235	Antiport H(+)::L-cysteine
+DF_17310	Diffusion pyridoxal
+EX_57844	Exchange L-methionine
+PTS_28645	Transport beta-D-fructose PTS
+PERM_57433	Permease sarcosine
+DF_47928	Diffusion (2E)-3-(3-hydroxyphenyl)prop-2-enoate
+EX_60344	Exchange heme b
+EX_73709	Exchange (2S)-hydroxybutanoate
+EX_16301	Exchange nitrite
+SYM_29101_57762	Symport Na(+)::L-valine
+DF_35247	Diffusion D-serine
+DF_16704	Diffusion uridine
+EX_17992	Exchange sucrose
+DF_16842	Diffusion formaldehyde
+DF_58437	Diffusion deamido-NAD(+)
+DF_33542	Diffusion thiosulfate
+PERM_58332	Permease a CDP-1,2-diacyl-sn-glycerol
+ABC_58048	Transport L-asparagine ABC
+EX_16651	Exchange (S)-lactate
+DF_18391	Diffusion D-gluconate
+PERM_17272	Permease propanoate
+DF_29991	Diffusion L-aspartate
+PERM_27551	Permease 5-methylcytosine
+EX_35247	Exchange D-serine
+PERM_36218	Permease beta-lactose
+EX_57597	Exchange sn-glycerol 3-phosphate
+EX_60039	Exchange L-proline
+PERM_58723	Permease D-glucosamine
+EX_16659	Exchange (R)-glycerate
+EX_58359	Exchange L-glutamine
+PERM_16709	Permease pyridoxine
+PERM_17154	Permease nicotinamide
+PERM_35247	Permease D-serine
+PERM_2181	Permease L-fucose
+PERM_17256	Permease 2'-deoxyadenosine
+PERM_18407	Permease hydrogen cyanide
+SYM_15378_16651	Symport H(+)::(S)-lactate
+EX_16947	Exchange citrate
+PERM_57690	Permease cis-4-hydroxy-D-proline
+EX_58723	Exchange D-glucosamine
+DF_57427	Diffusion L-leucine
+ABC_57926	Transport L-threonine ABC
+PERM_26833	Permease sulfur
+EX_29780	Exchange isochorismate
+EX_17775	Exchange urate
+DF_62501	Diffusion folate
+SYM_15378_17712	Symport H(+)::xanthine
+PERM_62423	Permease (2-hydroxyphenyl)acetate
+EX_61402	Exchange ITP
+DF_78449	Diffusion O-(S-malonylpantetheine-4'-phosphoryl)-L-serine residue
+EX_16383	Exchange cis-aconitate
+EX_17172	Exchange 2'-deoxyguanosine
+DF_29805	Diffusion glycolate
+SYM_15378_16040	Symport H(+)::cytosine
+DF_57597	Diffusion sn-glycerol 3-phosphate
+DF_58207	Diffusion 5-methyltetrahydropteroyltri-L-glutamate
+ABC_57427	Transport L-leucine ABC
+PERM_58515	Permease L-ectoine
+DF_64479	Diffusion O-(pantetheine-4'-phosphoryl)-L-serine residue
+PERM_16723	Permease 4-methylsulfanyl-2-oxobutanoate
+DF_35491	Diffusion L-cystine
+EX_27689	Exchange decanoate
+PERM_17775	Permease urate
+PERM_18262	Permease dodecanoate
+DF_90761	Diffusion 2-deoxy-D-ribose
+DF_15792	Diffusion malonate
+PERM_57920	Permease norspermidine
+SYM_15378_57305	Symport H(+)::glycine
+DF_16659	Diffusion (R)-glycerate
+EX_17256	Exchange 2'-deoxyadenosine
+DF_17158	Diffusion methylglyoxal
+EX_16452	Exchange oxaloacetate
+PERM_60873	Permease 2',3'-cyclophospho-UMP
+EX_47928	Exchange (2E)-3-(3-hydroxyphenyl)prop-2-enoate
+PERM_58207	Permease 5-methyltetrahydropteroyltri-L-glutamate
+DF_57451	Diffusion 7,8-dihydrofolate
+PERM_29780	Permease isochorismate
+EX_16709	Exchange pyridoxine
+EX_37721	Exchange D-fructose
+EX_326268	Exchange putrescine
+DF_58515	Diffusion L-ectoine
+PERM_62286	Permease dIDP
+EX_59888	Exchange 4-aminobutanoate
+DF_40886	Diffusion beta-L-arabinopyranose
+ABC_40886	Transport beta-L-arabinopyranose ABC
+DF_16452	Diffusion oxaloacetate
+EX_57702	Exchange N-acetyl-L-phenylalanine
+DF_16004	Diffusion (R)-lactate
+DF_57844	Diffusion L-methionine
+EX_15354	Exchange choline
+DF_58772	Diffusion L-methionine (S)-S-oxide
+EX_13705	Exchange acetoacetate
+EX_58095	Exchange L-phenylalanine
+EX_17742	Exchange 4-hydroxy-2-oxoglutarate
+EX_15698	Exchange 2'-deoxycytidine
+EX_17568	Exchange uracil
+SYM_15378_16708	Symport H(+)::adenine
+SYM_15378_58048	Symport H(+)::L-asparagine
+EX_58351	Exchange sirohydrochlorin
+DF_15677	Diffusion (R)-allantoin
+DF_61194	Diffusion dIMP
+EX_57499	Exchange 2-oxoadipate
+DF_507393	Diffusion taurine
+SYM_15378_16383	Symport H(+)::cis-aconitate
+PERM_57262	Permease a 1,2-diacyl-sn-glycero-3-phospho-L-serine
+PERM_33542	Permease thiosulfate
+PERM_16236	Permease ethanol
+EX_58537	Exchange cob(II)yrinate a,c diamide
+ANTI_15378_58045	Antiport H(+)::L-isoleucine
+ANTI_15378_57427	Antiport H(+)::L-leucine
+EX_29484	Exchange (S)-4,5-dihydroxypentane-2,3-dione
+DF_33019	Diffusion diphosphate
+DF_29033	Diffusion Fe(2+)
+PERM_16490	Permease S-adenosyl-4-methylsulfanyl-2-oxobutanoate
+PTS_16899	Transport D-mannitol PTS
+EX_61194	Exchange dIMP
+DF_17154	Diffusion nicotinamide
+EX_15678	Exchange (S)-allantoin
+PERM_17596	Permease inosine
+DF_29083	Diffusion N-methyl-L-glutamate
+SYM_15378_15677	Symport H(+)::(R)-allantoin
+PERM_58351	Permease sirohydrochlorin
+PERM_58000	Permease D-glutamine
+PERM_90761	Permease 2-deoxy-D-ribose
+DF_17378	Diffusion D-glyceraldehyde
+EX_57287	Exchange CoA
+EX_57762	Exchange L-valine
+PERM_60877	Permease 2',3'-cyclophospho-CMP
+DF_16808	Diffusion 2-dehydro-D-gluconate
+EX_28645	Exchange beta-D-fructose
+DF_57433	Diffusion sarcosine
+DF_17748	Diffusion thymidine
+PERM_58375	Permease trans-4-hydroxy-L-proline
+PERM_33019	Permease diphosphate
+EX_60530	Exchange Fe(II)-heme o
+ABC_46911	Transport L-ornithine ABC
+DF_16383	Diffusion cis-aconitate
+DF_62414	Diffusion biotinyl-5'-AMP
+EX_17821	Exchange thymine
+EX_57305	Exchange glycine
+DF_17997	Diffusion N2
+ANTI_29991_57972	Antiport L-aspartate::L-alanine
+DF_16947	Diffusion citrate
+DF_57702	Diffusion N-acetyl-L-phenylalanine
+EX_58515	Exchange L-ectoine
+EX_16763	Exchange 2-oxobutanoate
+DF_16199	Diffusion urea
+DF_58048	Diffusion L-asparagine
+DF_57762	Diffusion L-valine
+PERM_61194	Permease dIMP
+SYM_29101_57427	Symport Na(+)::L-leucine
+DF_17596	Diffusion inosine
+PERM_57360	Permease 6-carboxyhexanoyl-CoA
+EX_17310	Exchange pyridoxal
+DF_28645	Diffusion beta-D-fructose
+PERM_17158	Permease methylglyoxal
+EX_17368	Exchange hypoxanthine
+SYM_16708_29101	Symport adenine::Na(+)
+ANTI_29806_29991	Antiport fumarate::L-aspartate
+EX_57595	Exchange L-histidine
+DF_57262	Diffusion a 1,2-diacyl-sn-glycero-3-phospho-L-serine
+EX_16704	Exchange uridine
+PERM_2030	Permease 5-amino-4-imidazolecarboxyamide
+ABC_57305	Transport glycine ABC
+PERM_18022	Permease thiocyanate
+SYM_15378_18391	Symport H(+)::D-gluconate
+EX_15677	Exchange (R)-allantoin
+DF_18022	Diffusion thiocyanate
+EX_16810	Exchange 2-oxoglutarate
+SYM_29101_33384	Symport Na(+)::L-serine
+SYM_29101_58045	Symport Na(+)::L-isoleucine
+SYM_15378_15740	Symport H(+)::formate
+PERM_15343	Permease acetaldehyde
+PERM_57499	Permease 2-oxoadipate
+SYM_15378_16301	Symport H(+)::nitrite
+PERM_62346	Permease L-rhamnopyranose
+EX_60873	Exchange 2',3'-cyclophospho-UMP
+EX_17790	Exchange methanol
+EX_57288	Exchange acetyl-CoA
+DF_57834	Diffusion spermidine
+DF_17992	Diffusion sucrose
+DF_17568	Diffusion uracil
+DF_15343	Diffusion acetaldehyde
+EX_57920	Exchange norspermidine
+PERM_46994	Permease D-arabinose
+DF_60344	Diffusion heme b
+ANTI_15589_29806	Antiport (S)-malate::fumarate
+EX_57926	Exchange L-threonine
+EX_29083	Exchange N-methyl-L-glutamate
+EX_57451	Exchange 7,8-dihydrofolate
+ANTI_15378_58340	Antiport H(+)::O-acetyl-L-serine
+EX_16235	Exchange guanine
+DF_17790	Diffusion methanol
+EX_58585	Exchange L-allo-threonine
+EX_58207	Exchange 5-methyltetrahydropteroyltri-L-glutamate
+DF_16335	Diffusion adenosine
+PERM_67138	Permease UDP-N-acetyl-alpha-D-galactosamine
+PERM_28997	Permease 2'-deoxyinosine
+EX_61386	Exchange UDP-N-acetyl-alpha-D-muramoyl-L-alanyl-gamma-D-glutamyl-meso-2,6-diaminopimeloyl-D-alanyl-D-alanine
+DF_58315	Diffusion L-tyrosine
+EX_29991	Exchange L-aspartate
+DF_78845	Diffusion malonyl-pantetheine-4-phosphorylserine methyl ester residue
+DF_17712	Diffusion xanthine
+PERM_15934	Permease 5-amino-6-(D-ribitylamino)uracil
+DF_17632	Diffusion nitrate
+EX_27551	Exchange 5-methylcytosine
+DF_16763	Diffusion 2-oxobutanoate
+EX_61314	Exchange XTP
+DF_58537	Diffusion cob(II)yrinate a,c diamide
+PERM_60837	Permease 2',3'-cyclophospho-GMP
+DF_61402	Diffusion ITP
+DF_26833	Diffusion sulfur
+EX_57690	Exchange cis-4-hydroxy-D-proline
+EX_58340	Exchange O-acetyl-L-serine
+DF_57360	Diffusion 6-carboxyhexanoyl-CoA
+PERM_16704	Permease uridine
+EX_57262	Exchange a 1,2-diacyl-sn-glycero-3-phospho-L-serine
+PERM_47928	Permease (2E)-3-(3-hydroxyphenyl)prop-2-enoate
+DF_17172	Diffusion 2'-deoxyguanosine
+DF_16750	Diffusion guanosine
+DF_13941	Diffusion carbamate
+DF_36218	Diffusion beta-lactose
+PERM_140629	Permease dialurate
+EX_29101	Exchange Na(+)
+DF_57690	Diffusion cis-4-hydroxy-D-proline
+SYM_29101_57305	Symport Na(+)::glycine
+DF_16040	Diffusion cytosine
+EX_15792	Exchange malonate
+EX_26833	Exchange sulfur
+DF_46911	Diffusion L-ornithine
+SYM_15378_33384	Symport H(+)::L-serine
+EX_16490	Exchange S-adenosyl-4-methylsulfanyl-2-oxobutanoate
+SYM_15378_15562	Symport H(+)::D-threo-isocitrate
+SYM_15378_16947	Symport H(+)::citrate
+PERM_61314	Permease XTP
+DF_597326	Diffusion pyridoxal 5'-phosphate
+PERM_58140	Permease tetrahydropteroyltri-L-glutamate
+SYM_15378_29991	Symport H(+)::L-aspartate
+EX_62286	Exchange dIDP
+ABC_57762	Transport L-valine ABC
+DF_29780	Diffusion isochorismate
+DF_506227	Diffusion N-acetyl-D-glucosamine
+EX_16750	Exchange guanosine
+DF_18407	Diffusion hydrogen cyanide
+DF_17368	Diffusion hypoxanthine
+DF_62423	Diffusion (2-hydroxyphenyl)acetate
+ABC_58315	Transport L-tyrosine ABC
+PERM_16659	Permease (R)-glycerate
+PERM_85130	Permease 7,8-dihydroxanthopterin
+DF_16490	Diffusion S-adenosyl-4-methylsulfanyl-2-oxobutanoate
+DF_82735	Diffusion pimeloyl-pantetheine-4-phosphorylserine methyl ester residue
+PERM_189750	Permease ophthalmate
+DF_57761	Diffusion pyridoxamine
+PERM_29805	Permease glycolate
+PERM_82735	Permease pimeloyl-pantetheine-4-phosphorylserine methyl ester residue
+DF_13705	Diffusion acetoacetate
+EX_35491	Exchange L-cystine
+EX_58375	Exchange trans-4-hydroxy-L-proline
+PERM_62414	Permease biotinyl-5'-AMP
+EX_28997	Exchange 2'-deoxyinosine
+EX_17748	Exchange thymidine
+PERM_15698	Permease 2'-deoxycytidine
+DF_58052	Diffusion UDP-alpha-D-glucuronate
+EX_15740	Exchange formate
+DF_16881	Diffusion indole
+EX_18407	Exchange hydrogen cyanide
+DF_18333	Diffusion D-arabinitol
+EX_58052	Exchange UDP-alpha-D-glucuronate
+DF_16236	Diffusion ethanol
+EX_90761	Exchange 2-deoxy-D-ribose
+EX_32682	Exchange L-arginine
+ANTI_32682_46911	Antiport L-arginine::L-ornithine
+EX_506227	Exchange N-acetyl-D-glucosamine
+ABC_58095	Transport L-phenylalanine ABC
+EX_36218	Exchange beta-lactose
+SYM_15740_29101	Symport formate::Na(+)
+ANTI_15589_30031	Antiport (S)-malate::succinate
+EX_17596	Exchange inosine
+DF_58000	Diffusion D-glutamine
+PERM_58052	Permease UDP-alpha-D-glucuronate
+EX_57360	Exchange 6-carboxyhexanoyl-CoA
+SYM_15378_15589	Symport H(+)::(S)-malate
+DF_58359	Diffusion L-glutamine
+EX_60837	Exchange 2',3'-cyclophospho-GMP
+DF_16899	Diffusion D-mannitol
+SYM_15378_57427	Symport H(+)::L-leucine
+EX_17272	Exchange propanoate

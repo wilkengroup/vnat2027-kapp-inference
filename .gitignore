@@ -1,0 +1,7 @@
+Manifest.toml
+
+imgs/*
+
+results/parameter_estimation/differentiable_models/*
+results/parameter_estimation/models/*
+results/parameter_estimation/omics/*
