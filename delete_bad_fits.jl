@@ -25,10 +25,10 @@ end
 
 # do each carbon source by itself
 
-dd = @rsubset(d, :Condition == "Alanine")
+dd = @rsubset(d, :Condition == "Acetate")
 @orderby(dd, :loss)
 
-dirs = @orderby(dd, :loss).Dir[5:end] # delete all but the top 5
+dirs = @orderby(dd, :loss).Dir[6:end] # delete all but the top 5
 
 # cutoff = 0.04
 # dirs = @rsubset(dd, :loss >= cutoff).Dir # these get deleted
