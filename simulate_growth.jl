@@ -6,60 +6,11 @@ import COBREXA as X
 import AbstractFBCModels as A
 import ConstraintTrees as C
 include("utils_model_builder.jl")
+const scale_kcat = 3600 * 1e-6
 
-function get_growth_prediction(condition; use_ml = false, use_kapp = false, use_kmax = false)
-    model = VibrioNatriegens.build_model()
+function get_growth_prediction(condition; use_ml, use_kmax, use_kapp)
 
-    # remove default carbon source
-    model.reactions["EX_15903"].lower_bound = 0
-
-    # identify blocked reactions
-    carbonsources = Dict(
-        "Ribose" => "EX_47013",
-        "Glucose" => "EX_15903",
-        "Glutamate" => "EX_29985",
-        "Acetate" => "EX_30089",
-        "Succinate" => "EX_30031",
-        "Alanine" => "EX_57972",
-        "Glycerol" => "EX_17754",
-    )
-
-    uptake_fluxes = Dict(
-        "Ribose" => -15.963,
-        "Glucose" => -21.32,
-        "Glutamate" => -14.62,
-        "Acetate" => -38.84,
-        "Succinate" => -23.43,
-        "Alanine" => -30.16,
-        "Glycerol" => 0.0,
-    )
-
-    # completely remove these transporters
-    transporters_to_remove = [
-        String(r.RID) for r in
-        CSV.File("results/parameter_estimation/transporter_simplification/transporters.tsv")
-    ] 
-
-    # helper function to identify transporters
-    istransporter(rid) =
-        startswith(rid, "SYM_") ||
-        startswith(rid, "ANTI_") ||
-        startswith(rid, "PERM_") ||
-        startswith(rid, "DF_") ||
-        startswith(rid, "EX_") ||
-        startswith(rid, "ABC_") ||
-        startswith(rid, "PTS_")
-
-    # remove transporters and if kept, set GRR to nothing
-    for (rid, rxn) in model.reactions
-        if istransporter(rid)
-            if rid in transporters_to_remove
-                delete!(model.reactions, rid)
-            end
-            # no transporters get GRRs
-            rxn.gene_association = nothing
-        end
-    end
+    model = deserialize(joinpath("results", "parameter_estimation", "models", condition, "model_1.js"))
 
     mw = Dict(
         CSV.File(
@@ -68,8 +19,6 @@ function get_growth_prediction(condition; use_ml = false, use_kapp = false, use_
             types = [String, Float64, Float64],
         ),
     )
-
-    scale_kcat = 3600 * 1e-6
 
     # get kcat predictions by reaction
     kcat_predictions = Dict(CSV.File("results/turnup/kcat_predictions.csv"))
@@ -105,6 +54,7 @@ function get_growth_prediction(condition; use_ml = false, use_kapp = false, use_
 
     # choose kinetics
     if use_ml && !use_kapp && !use_kmax
+        nothing
     elseif !use_ml && use_kapp && !use_kmax
         kapps = CSV.File("best_fit_kapps.csv") |> DataFrame
         
@@ -121,7 +71,6 @@ function get_growth_prediction(condition; use_ml = false, use_kapp = false, use_
     elseif !use_ml && !use_kapp && use_kmax
         kapps = CSV.File("best_fit_kapps.csv") |> DataFrame
         
-
         kapps = @by kapps [:Condition, :RID] begin
             :Kapp = mean(:Kapp)
         end
@@ -145,9 +94,6 @@ function get_growth_prediction(condition; use_ml = false, use_kapp = false, use_
         get(kcat_predictions, rid, avg_kcat),
         get(kcat_predictions, rid, avg_kcat),
     )
-
-    condition_ex_rid = carbonsources[condition]
-    model.reactions[condition_ex_rid].lower_bound = uptake_fluxes[condition]
 
     rid_grrs = Dict(
         rid => model.reactions[rid].gene_association for
