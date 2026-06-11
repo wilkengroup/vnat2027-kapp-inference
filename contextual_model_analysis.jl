@@ -86,6 +86,8 @@ for (condition, variant) in dirs
     memcap = model.gene_product_capacity[:membrane].bound.upper
     totalcap = model.gene_product_capacity[:total].bound.upper
 
+    # model.gene_product_capacity.membrane.bound = C.Between(0, 1000_000.0)
+
     for (pvname, pvs) in [("kmax",parameter_values_kmax),("kcat",parameter_values_ml),("kapp",parameter_values_kapp),]
         # LP
         sol = D.optimized_values(
