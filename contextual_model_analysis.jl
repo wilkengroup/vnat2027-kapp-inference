@@ -9,6 +9,15 @@ import DifferentiableMetabolism as D
 using FastDifferentiation
 const scale_kcat = 3600 * 1e-6
 
+carbonsources = Dict(
+    "Glucose" => "EX_15903",
+    "Succinate" => "EX_30031",
+    "Alanine" => "EX_57972",
+    "Glutamate" => "EX_29985",
+    "Ribose" => "EX_47013",
+    "Acetate" => "EX_30089",
+)       
+
 dirs = [split(d, "-") for d in readdir("results_descent/Fit")]
 
 df = DataFrame(
@@ -88,7 +97,17 @@ for (condition, variant) in dirs
 
     # model.gene_product_capacity.membrane.bound = C.Between(0, 1000_000.0)
 
-    for (pvname, pvs) in [("kmax",parameter_values_kmax),("kcat",parameter_values_ml),("kapp",parameter_values_kapp),]
+    for (pvname, pvs) in [
+        ("kmax",parameter_values_kmax), 
+        ("kcat",parameter_values_ml), 
+        ("kapp",parameter_values_kapp), 
+        ("kapp-unconstrained", parameter_values_kapp),
+        ("kmax-unconstrained",parameter_values_kmax), 
+    ]
+        if pvname == "kapp-unconstrained" || pvname == "kmax-unconstrained" 
+            model.fluxes[Symbol(carbonsources[condition])].bound = C.Between(-1000, 0)
+        end
+
         # LP
         sol = D.optimized_values(
             model,
@@ -108,6 +127,8 @@ for (condition, variant) in dirs
                 isnothing(sol) ? missing : sol.tree.gene_product_capacity.total / totalcap,
             )
         )
+
+        pvname == "kapp-unconstrained" && continue
         sol2 = D.optimized_values(
             enz,
             pvs;
