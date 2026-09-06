@@ -1,9 +1,14 @@
 
 
+"""
+Find genes that visibly occur on membranes (their associated reactions look
+like membrane reactions and they transport stuff between compartments)
+"""
 function get_membrane_genes(model)
     is_membrane_reaction(model, rid) = begin
         cs = unique([
-            model.metabolites[m].compartment for m in keys(model.reactions[rid].stoichiometry)
+            model.metabolites[m].compartment for
+            m in keys(model.reactions[rid].stoichiometry)
         ])
         length(cs) != 1
     end
@@ -23,16 +28,17 @@ function get_membrane_genes(model)
 end
 
 
+"""
+This is like `enzyme_constrained_...` from COBREXA but knows that all reactions
+ARE STRICTLY forward or reverse only, thus there's no need to create 2
+constraint/variable groups for reactions and connect them.
+"""
 function unidirectional_enzyme_constrained_flux_balance_constraints(
     model::A.AbstractFBCModel;
     reaction_isozymes::Dict{String,Dict{String,X.IsozymeT{R}}},
     gene_product_molar_masses::Dict{String,Float64},
     capacity,
 ) where {R<:Real}
-    # prepare some accessor functions for the later stuff
-    # TODO: might be nicer to somehow parametrize the fwd/rev directions out.
-    # Also there is a lot of conversion between symbols and strings, might be
-    # nicer to have that sorted out in some better way.
     function isozyme_forward_ids(rid)
         haskey(reaction_isozymes, String(rid)) || return nothing
         return [
@@ -56,6 +62,8 @@ function unidirectional_enzyme_constrained_flux_balance_constraints(
     gene_ids = Symbol.(keys(gene_product_molar_masses))
     gene_product_molar_mass(gid) = get(gene_product_molar_masses, String(gid), 0.0)
 
+    # TODO might be better to have a sanity check here to scream if a
+    # bidirectional reaction comes in.
     isforward(c) = c.bound.lower >= 0
 
     # allocate all variables and build the system
@@ -63,12 +71,13 @@ function unidirectional_enzyme_constrained_flux_balance_constraints(
 
     constraints *=
         :fluxes_forward^C.ConstraintTree(
-            k => c for (k, c) in constraints.fluxes if k ∉ [:BIOMASS, :ATPM] && isforward(c)
+            k => c for
+            (k, c) in constraints.fluxes if !(k in [:BIOMASS, :ATPM]) && isforward(c)
         )
     constraints *=
         :fluxes_reverse^C.ConstraintTree(
             k => C.Constraint(-c.value, C.Between(0, 1000)) for
-            (k, c) in constraints.fluxes if k ∉ [:BIOMASS, :ATPM] && !isforward(c)
+            (k, c) in constraints.fluxes if !(k in [:BIOMASS, :ATPM]) && !isforward(c)
         )
 
     constraints += enzyme_variables(;
@@ -92,9 +101,10 @@ function unidirectional_enzyme_constrained_flux_balance_constraints(
 end
 
 
+"""
+Remove genes and metabolites that are not used by any reactions in the model
+"""
 function remove_orphans!(model)
-
-    # remove genes and metabolites
     mids_in_model = unique(
         vcat([collect(keys(rxn.stoichiometry)) for rxn in values(model.reactions)]...),
     )
@@ -120,9 +130,12 @@ function remove_orphans!(model)
     end
 end
 
+"""
+Find all reactions that use a given gene
+"""
 function find_rxns_with_gene(model, gid)
-    rxns = String[]
-    
+    rxns = Set{String}()
+
     for (rid, rxn) in model.reactions
         grrs = rxn.gene_association
         isnothing(grrs) && continue
@@ -135,6 +148,5 @@ function find_rxns_with_gene(model, gid)
         end
     end
 
-    unique!(rxns)
-    rxns
+    collect(rxns)
 end

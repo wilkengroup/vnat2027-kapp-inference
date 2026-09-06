@@ -9,37 +9,51 @@ import ConstraintTrees as C
 import FastDifferentiation as F
 const Ex = F.Node
 import DifferentiableMetabolism as D
+import Random
 
-include("utils_model_builder.jl")
+include("config.jl")
 
-include("prepare_0_simplify_model_base.jl")
-include("prepare_1_model_minimal.jl")
-include("prepare_2_serialize_omics.jl")
-include("prepare_3_differentiable_model.jl")
+include("src/utils_model_builder.jl")
+include("src/prepare_0_simplify_model_base.jl")
+include("src/prepare_1_model_minimal.jl")
+include("src/prepare_2_serialize_omics.jl")
+include("src/prepare_3_differentiable_model.jl")
 
-function prep_model(condition)
+function prep_model(
+    condition;
+    n_variants = 200,
+    membrane_fraction = 0.12,
+    prot_mass_fraction = 0.458,
+)
 
-    prot_mass_fraction = 0.458
-    membrane_fraction = 0.12
-    NVARIANTS = 200
+    @info "starting model prep" condition n_variants membrane_fractrion prot_mass_fraction
 
     @info "0] Simplify model base"
-    outcome = simplify_base_model(condition, prot_mass_fraction, membrane_fraction, NVARIANTS)
-    outcome || error("Could not simplify model for $condition")
+    simplify_base_model(; condition, config, optimizer = Gurobi.Optimizer)
 
     @info "1] Prepare minimal model"
-    outcome = prepare_minimal_model(condition, prot_mass_fraction, membrane_fraction, NVARIANTS)
-    outcome || error("Could not prepare minimal models for $condition")
+    prepare_minimal_model(;
+        condition,
+        membrane_fraction,
+        n_variants,
+        optimizer = Gurobi.Optimizer,
+    )
 
     @info "2] Serialize omics"
-    outcome = get_omics(condition, prot_mass_fraction, membrane_fraction, NVARIANTS)
+    outcome = get_omics(condition, prot_mass_fraction, membrane_fraction, n_variants)
     outcome || error("Could not prepare omics for $condition")
 
     @info "3] Prepare differentiable models"
-    outcome = get_diff_models(condition, prot_mass_fraction, membrane_fraction, NVARIANTS)
+    outcome = get_diff_models(condition, prot_mass_fraction, membrane_fraction, n_variants)
     outcome || error("Could not prepare differentiable models for $condition")
 
-    @info "DONE!"
+    @info "done" condition
     nothing
 end
 
+function (@main)(ARGS)
+    Random.seed!(2026)
+    for condition in all_conditions
+        prep_model(condition)
+    end
+end

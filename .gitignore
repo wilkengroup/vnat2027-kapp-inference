@@ -9,3 +9,5 @@ results_descent/*
 
 best_fit_kapps.csv
 growth_rate_predictions.csv
+
+.*.swp
