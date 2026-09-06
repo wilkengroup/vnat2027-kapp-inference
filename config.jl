@@ -20,8 +20,8 @@ is_transporter_name(rid) =
 A huge common configuration object for the whole reconstruction and analysis.
 """
 global_config = (
-    :default_carbon_source = "EX_15903",
-    :transporters_to_be_removed = Set(
+    default_carbon_source = "EX_15903",
+    transporters_to_be_removed = Set(
         String(r.RID) for r in CSV.File(
             "results/parameter_estimation/transporter_simplification/transporters.tsv",
         ) if is_transporter_name(String(r.RID))
@@ -66,8 +66,8 @@ global_config = (
     quantitative_proteomics_csv = "results/proteomics/quantitative_proteome.csv",
     reaction_enzyme_presence_threshold = 0.25, # some reactions don't have decent coverage, we ignore those
     reaction_enzymes_always_present = ["28094", "25213", "28386", "15009", "23864"], # ...except for these, which are required for biomass production
-    model_path="results/parameter_estimation/models",
-    omics_path="results/parameter_estimation/omics",
+    model_path = "results/parameter_estimation/models",
+    omics_path = "results/parameter_estimation/omics",
     gene_product_molar_masses = Dict(
         CSV.File(
             "data/proteomics/vnatriegens/vnat_molar_masses.csv",
@@ -85,42 +85,40 @@ global_config = (
         "cyt_bc1" => 200,
         "nqr" => 1000,
         "40523" => 200,
-
         "12556" => 100, # PGL
-        "17089" => 100 ,# EDA
-        "17277" => 100 #, EDD
+        "17089" => 100, # EDA
+        "17277" => 100, # EDD
         # "15841" # G6PDH2r NADPH
         # "38215" # G6PDH2r NADH
 
         "10116" => 30,# GND
         "33023" => 30,# GND
-
         "12653" => 72.0,# ME
         "18253" => 72.0,# ME
 
         # "21432" # MDH
         # "46012" # MQO membrane bound, probably slower
-        
+
         # increase kcats of central metabolism
-        "16249" => 1000,# G6PI
-        "11816" => 1000,# PGI
-        "16109" => 1000,# PFK
-        "14729" => 1000,# FBA
-        "18585" => 1000,# TPI
-        "14801" => 1000,# PGK
-        "15901" => 1000,# PGM
-        "10164" => 1000,# ENO
-        "18157" => 1000,# PYK
-        "28042" => 200,# PDH
-        "17661" => 1000,# SUCOAS
+        "16249" => 1000, # G6PI
+        "11816" => 1000, # PGI
+        "16109" => 1000, # PFK
+        "14729" => 1000, # FBA
+        "18585" => 1000, # TPI
+        "14801" => 1000, # PGK
+        "15901" => 1000, # PGM
+        "10164" => 1000, # ENO
+        "18157" => 1000, # PYK
+        "28042" => 200, # PDH
+        "17661" => 1000, # SUCOAS
     ),
     allowed_flux_error = 0.4,
     default_expectable_kcat = 300, # used as a default for missing data
     base_fluxes_csv = "results/intracellular_fluxes/sampled_directional_fluxes.csv",
     base_fluxes_iterations = 1000,
     minimal_model_cycle_checks = Dict(
-        "FBP and PFK" => ["16109","11064"],
-        "PYK and PPS" => ["18157","11364"],
-        "PPC and PPCK" =>["28370","18617"],
+        "FBP and PFK" => ["16109", "11064"],
+        "PYK and PPS" => ["18157", "11364"],
+        "PPC and PPCK" => ["28370", "18617"],
     ),
 )
