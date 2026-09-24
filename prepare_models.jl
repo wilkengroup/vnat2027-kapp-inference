@@ -24,6 +24,7 @@ function prep_model(
     n_variants = 200,
     membrane_fraction = 0.12,
     prot_mass_fraction = 0.458,
+    config
 )
 
     @info "starting model prep" condition n_variants membrane_fractrion prot_mass_fraction
@@ -36,6 +37,7 @@ function prep_model(
         condition,
         membrane_fraction,
         n_variants,
+        config,
         optimizer = Gurobi.Optimizer,
     )
 
@@ -54,6 +56,6 @@ end
 function (@main)(ARGS)
     Random.seed!(2026)
     for condition in all_conditions
-        prep_model(condition)
+        prep_model(condition; config = global_config)
     end
 end
