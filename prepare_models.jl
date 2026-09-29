@@ -24,15 +24,15 @@ function prep_model(
     n_variants = 200,
     membrane_fraction = 0.12,
     prot_mass_fraction = 0.458,
-    config
+    config,
 )
 
     @info "starting model prep" condition n_variants membrane_fractrion prot_mass_fraction
 
-    @info "0] Simplify model base"
+    @info "simplifying model base" condition
     simplify_base_model(; condition, config, optimizer = Gurobi.Optimizer)
 
-    @info "1] Prepare minimal model"
+    @info "preparing minimal models" condition
     prepare_minimal_model(;
         condition,
         membrane_fraction,
@@ -41,13 +41,17 @@ function prep_model(
         optimizer = Gurobi.Optimizer,
     )
 
-    @info "2] Serialize omics"
-    outcome = get_omics(condition, prot_mass_fraction, membrane_fraction, n_variants)
-    outcome || error("Could not prepare omics for $condition")
+    @info "serializing omics" condition
+    prepare_omics_models(;
+        condition,
+        prot_mass_fraction,
+        membrane_fraction,
+        n_variants,
+        config,
+    )
 
-    @info "3] Prepare differentiable models"
-    outcome = get_diff_models(condition, prot_mass_fraction, membrane_fraction, n_variants)
-    outcome || error("Could not prepare differentiable models for $condition")
+    @info "preparing differentiable models" condition
+    outcome = get_diff_models(; condition, prot_mass_fraction, membrane_fraction, n_variants, config)
 
     @info "done" condition
     nothing

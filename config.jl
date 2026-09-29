@@ -63,11 +63,21 @@ global_config = (
         "Ribose" => "EX_47013",
         "Succinate" => "EX_30031",
     ),
+    carbon_measured_atpm = Dict(
+        "Acetate" => 105.708, # from 13C
+        "Alanine" => 96.217, # 13C
+        "Glucose" => 88.675,
+        "Glutamate" => 101.82, # 13C
+        # "Glycerol" => , # no glycerol here
+        "Ribose" => 141.54, # 13C
+        "Succinate" => 54.7155,
+    )
     quantitative_proteomics_csv = "results/proteomics/quantitative_proteome.csv",
     reaction_enzyme_presence_threshold = 0.25, # some reactions don't have decent coverage, we ignore those
     reaction_enzymes_always_present = ["28094", "25213", "28386", "15009", "23864"], # ...except for these, which are required for biomass production
     model_path = "results/parameter_estimation/models",
     omics_path = "results/parameter_estimation/omics",
+    diff_model_path = "results/parameter_estimation/differentiable_models",
     gene_product_molar_masses = Dict(
         CSV.File(
             "data/proteomics/vnatriegens/vnat_molar_masses.csv",
