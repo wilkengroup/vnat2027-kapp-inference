@@ -63,7 +63,8 @@ global_config = (
         "Ribose" => "EX_47013",
         "Succinate" => "EX_30031",
     ),
-    carbon_measured_atpm = Dict(
+    # TODO this is more of actual data than a config.
+    condition_measured_atpm = Dict(
         "Acetate" => 105.708, # from 13C
         "Alanine" => 96.217, # 13C
         "Glucose" => 88.675,
@@ -71,10 +72,10 @@ global_config = (
         # "Glycerol" => , # no glycerol here
         "Ribose" => 141.54, # 13C
         "Succinate" => 54.7155,
-    )
+    ),
     quantitative_proteomics_csv = "results/proteomics/quantitative_proteome.csv",
     reaction_enzyme_presence_threshold = 0.25, # some reactions don't have decent coverage, we ignore those
-    reaction_enzymes_always_present = ["28094", "25213", "28386", "15009", "23864"], # ...except for these, which are required for biomass production
+    reaction_enzymes_always_present = ["28094", "25213", "28386", "15009", "23864"], # ...except for the ones that are required for biomass production
     model_path = "results/parameter_estimation/models",
     omics_path = "results/parameter_estimation/omics",
     diff_model_path = "results/parameter_estimation/differentiable_models",
@@ -130,5 +131,13 @@ global_config = (
         "FBP and PFK" => ["16109", "11064"],
         "PYK and PPS" => ["18157", "11364"],
         "PPC and PPCK" => ["28370", "18617"],
+    ),
+    missing_protein_quirks = Dict(
+        "27758" => "PN96_RS21250", # glycine:NAD+ 2-oxidoreductase
+    ),
+    reaction_13c_mfa_quirks = Dict(
+        "15841" => "38215", # ZWF
+        "10116" => "33023", # GND
+        "18253" => "12653", # ME
     ),
 )
