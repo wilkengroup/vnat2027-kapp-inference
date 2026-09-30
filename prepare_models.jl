@@ -57,6 +57,7 @@ function prep_model(
         membrane_fraction,
         n_variants,
         config,
+        optimizer = Gurobi.Optimizer
     )
 
     @info "done" condition

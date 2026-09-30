@@ -15,6 +15,7 @@ function prepare_diff_model(;
     membrane_fraction,
     n_variants,
     config,
+    optimizer,
     save_dir,
 )
 
@@ -255,8 +256,8 @@ function prepare_diff_model(;
         enz,
         parameter_values;
         objective = enz.loss_total.value,#
-        optimizer = Gurobi.Optimizer,
         sense = X.Minimal,
+        optimizer,
     )
     isnothing(sol) && error("descent is infeasible in model $condition/$variant")
 
