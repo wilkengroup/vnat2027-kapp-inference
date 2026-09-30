@@ -51,7 +51,13 @@ function prep_model(
     )
 
     @info "preparing differentiable models" condition
-    outcome = get_diff_models(; condition, prot_mass_fraction, membrane_fraction, n_variants, config)
+    prepare_diff_models(;
+        condition,
+        prot_mass_fraction,
+        membrane_fraction,
+        n_variants,
+        config,
+    )
 
     @info "done" condition
     nothing
