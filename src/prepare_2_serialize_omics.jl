@@ -6,7 +6,6 @@ function prepare_omics_models(;
     condition,
     prot_mass_fraction,
     membrane_fraction,
-    n_variants,
     config,
 )
     save_dir = joinpath(config.omics_path, condition)
@@ -14,7 +13,7 @@ function prepare_omics_models(;
 
     masses = gene_product_molar_masses
 
-    for variant in string.(1:n_variants)
+    for variant in string.(1:config.n_variants)
 
         # pop the model
         model = deserialize(joinpath(config.model_path, condition, "model_$variant.js"))

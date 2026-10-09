@@ -20,6 +20,8 @@ is_transporter_name(rid) =
 A huge common configuration object for the whole reconstruction and analysis.
 """
 global_config = (
+    conditions = all_conditions,
+    n_variants = 200,
     default_carbon_source = "EX_15903",
     transporters_to_be_removed = Set(
         String(r.RID) for r in CSV.File(

@@ -5,7 +5,6 @@ This generates many (`n_variants`) trial enzyme models.
 function prepare_minimal_model(;
     condition,
     membrane_fraction,
-    n_variants,
     flux_tol = 1e-3,
     optimizer,
 )
@@ -49,12 +48,12 @@ function prepare_minimal_model(;
     k = 0
     kiter = 0
     success = false
-    while k < n_variants
+    while k < config.n_variants
         kiter += 1
 
         kiter > config.base_fluxes_iterations && error(
             Exception(
-                "Iteration limit hit, could not prepare sufficient minimal models ($k/$n_variants)",
+                "Iteration limit hit, could not prepare sufficient minimal models ($k/config.$n_variants)",
             ),
         )
 

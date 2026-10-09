@@ -1,19 +1,25 @@
 
+"""
+Runs `prepare_diff_model` for all variants.
+"""
 function prepare_diff_models(; condition, config, kwargs...)
     save_dir = joinpath(config.diff_model_path, condition)
     mkpath(save_dir)
 
-    for variant in string.(1:n_variants)
-        prepare_diff_model(; condition, config, save_dir, kwargs...)
+    for variant in string.(1:config.n_variants)
+        prepare_diff_model(variant; condition, config, save_dir, kwargs...)
     end
 end
 
 
-function prepare_diff_model(;
+"""
+Take a minimal model with omics information and prepare all material for
+differentiating it.
+"""
+function prepare_diff_model(variant;
     condition,
     prot_mass_fraction,
     membrane_fraction,
-    n_variants,
     config,
     optimizer,
     save_dir,

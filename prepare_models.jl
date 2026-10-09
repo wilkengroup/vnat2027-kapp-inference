@@ -21,13 +21,13 @@ include("src/prepare_3_differentiable_model.jl")
 
 function prep_model(
     condition;
-    n_variants = 200,
     membrane_fraction = 0.12,
     prot_mass_fraction = 0.458,
     config,
 )
 
-    @info "starting model prep" condition n_variants membrane_fractrion prot_mass_fraction
+    # TODO n_variants is in config now
+    @info "starting model prep" condition config.n_variants membrane_fractrion prot_mass_fraction
 
     @info "simplifying model base" condition
     simplify_base_model(; condition, config, optimizer = Gurobi.Optimizer)
@@ -36,7 +36,7 @@ function prep_model(
     prepare_minimal_model(;
         condition,
         membrane_fraction,
-        n_variants,
+        config.n_variants,
         config,
         optimizer = Gurobi.Optimizer,
     )
@@ -46,7 +46,7 @@ function prep_model(
         condition,
         prot_mass_fraction,
         membrane_fraction,
-        n_variants,
+        config.n_variants,
         config,
     )
 
@@ -55,7 +55,7 @@ function prep_model(
         condition,
         prot_mass_fraction,
         membrane_fraction,
-        n_variants,
+        config.n_variants,
         config,
         optimizer = Gurobi.Optimizer
     )
@@ -66,7 +66,7 @@ end
 
 function (@main)(ARGS)
     Random.seed!(2026)
-    for condition in all_conditions
+    for condition in global_config.conditions
         prep_model(condition; config = global_config)
     end
 end

@@ -1,63 +1,109 @@
 
+import COBREXA as X
+import DifferentiableMetabolism as D
+import ConstraintTrees as C
+import NLSolversBase
+
 using Serialization
 using Gurobi, COBREXA, JuMP
 using DifferentiableMetabolism, ConstraintTrees
 using LinearAlgebra
 using VibrioNatriegens
 using Optim, LineSearches
-import COBREXA as X
-import DifferentiableMetabolism as D
-import ConstraintTrees as C
-import NLSolversBase
 using DataFrames, DataFramesMeta
 using Dates
 
+source("config.jl")
+
+const timeout_seconds = 20 * 60 # 20 minutes per problem seems sensible
 const unit_correction = (3600 * 1e-6)
-const num_threads = 1
+const termination_tolerance = 1e-8
+
+gurobi_config = Gurobi.Env(
+    Dict{String,Any}("NumericFocus" => 3, "OutputFlag" => 0, "ThreadLimit" => num_threads),
+)
+optimizer = () -> Gurobi.Optimizer(gurobi_config)
+
+# we usually parallelize all of this externaly, so thread limit is 1 to avoid
+# thrashing over individual threads
+#
+# (makes sense to increase this for local testing)
+num_threads = 1
 BLAS.set_num_threads(num_threads)
 
+"""
+This optimizes and differentiates the given model at the optimum, for the
+purpose of higher-level optimization. `G` is rewritten by output gradient in
+the process.
+ """
 function fg!(F, G, pvs, enz_kkt, enz, opt, parameters)
-    parameter_values = Dict(k => exp(v) for (k, v) in zip(parameters, pvs)) # update
+    # collect the expected parameter values for DiffMet
+    parameter_values = Dict(k => exp(v) for (k, v) in zip(parameters, pvs))
+    # notably, the parameters are optimized in log-space to make the values a
+    # bit smoother; so in turn we get them log'd and we have to exp them back
+    # for the (linear) solvers.
 
-    _sol = D.optimized_values(
+    optimal_solution = D.optimized_values(
         enz,
         parameter_values;
-        objective = enz.loss_total.value, 
+        objective = enz.loss_total.value,
         optimizer = opt,
         sense = X.Minimal,
     )
 
+    isnothing(optimal_solution) && error(Exception("DiffMet optimization failed"))
+
     if !isnothing(G)
+        # derivative of variables wrt parameters
         dx_dk = D.differentiate_solution(
             enz_kkt,
-            _sol.primal_values,
-            _sol.equality_dual_values,
-            _sol.inequality_dual_values,
+            optimal_solution.primal_values,
+            optimal_solution.equality_dual_values,
+            optimal_solution.inequality_dual_values,
             parameter_values,
-        ) # derivative of variables wrt parameters
+        )
 
+        # derivative of loss function wrt variables
         dL_dx = D.differentiate_function(
             enz_kkt,
             :loss_total,
-            _sol.primal_values,
-            _sol.equality_dual_values,
-            _sol.inequality_dual_values,
+            optimal_solution.primal_values,
+            optimal_solution.equality_dual_values,
+            optimal_solution.inequality_dual_values,
             parameter_values,
-        ) # derivative of loss function wrt variables
+        )
 
-        G .= ((dx_dk' * dL_dx) .* exp.(pvs)) # gradient
+        # the above is combined into a derivative of loss function wrt.
+        # parameters
+        G .= ((dx_dk' * dL_dx) .* exp.(pvs))
 
     end
 
     if !isnothing(F)
-        return _sol.tree.loss_total
+        return optimal_solution.tree.loss_total
     end
 end
 
-function cb(st, enz_basic, enz, parameters, opt, iterstate, loss_state, tstart, root_dir; save_every=10)
-    
-    # prevent getting stuck
-    if now() - tstart > Millisecond(1000 * 60 * 20) # 10 min max per problem
+"""
+This is a callback for the optimization process; we use it to get some stats
+out of it.
+"""
+function cb(
+    st,
+    enz_basic,
+    enz,
+    parameters,
+    opt,
+    iterstate,
+    loss_state,
+    tstart,
+    root_dir;
+    save_every = 10,
+)
+
+    # if it looks like we got stuck on a problem (all should be solved roughly
+    # under 20 minutes, more like 10) we just bail out
+    if now() - tstart > Millisecond(1000 * timeout_seconds)
         return true
     end
 
@@ -65,83 +111,77 @@ function cb(st, enz_basic, enz, parameters, opt, iterstate, loss_state, tstart, 
     iterstate[1] += 1
     iter = first(iterstate)
 
-    if !(iter <= 10 || iter % save_every == 0)
+    # for iterations over 10 we only save every few iterations
+    if iter > 10 && iter % save_every != 0
         return false
     end
-    
-    # solve problem
-    parameter_values = Dict(k => exp(v) for (k, v) in zip(parameters, st.x)) # update
 
-    # LP
-    _sol_mu = D.optimized_values(
+    # get out the parameters and solve the problem with them to see where we're
+    # at
+    parameter_values = Dict(k => exp(v) for (k, v) in zip(parameters, st.x))
+
+    # this is the "basic growth problem" to see how much the model can grow
+    growth_solution = D.optimized_values(
         enz_basic,
         parameter_values;
         objective = enz_basic.objective.value,
         optimizer = opt,
         sense = X.Maximal,
     )
-    if isnothing(_sol_mu)
+    # if it solves, save the fluxes and protein amounts
+    if isnothing(growth_solution)
         mu_flux_res = Dict()
         mu_prot_res = Dict()
     else
-        mu_flux_res = Dict(
-            string(k) => v for
-            (k, v) in _sol_mu.tree.fluxes
-        )
-        mu_prot_res = Dict(
-            string(k) => v for
-            (k, v) in _sol_mu.tree.gene_product_amounts
-        ) 
+        mu_flux_res = Dict(string(k) => v for (k, v) in growth_solution.tree.fluxes)
+        mu_prot_res =
+            Dict(string(k) => v for (k, v) in growth_solution.tree.gene_product_amounts)
     end
 
-    _sol = D.optimized_values(
+    # this is the "parameter optimization" problem, to see how far we are from
+    # the achievable optimum
+    loss_solution = D.optimized_values(
         enz,
         parameter_values;
         objective = enz.loss_total.value,
         optimizer = opt,
         sense = X.Minimal,
     )
-    
-    obj = _sol.tree.loss_total
 
+    # collect the global loss and all possible individual loss factors
+    obj = loss_solution.tree.loss_total
     loss_res = Dict(
-        id => _sol.tree[id] for
-        id in filter(startswith("loss_"), string.(collect(keys(_sol.tree))))
+        string(id) => v for
+        (id, v) in loss_solution.tree if startswith("loss_", string(id))
     )
-    loss_res["max_growth_rate"] = isnothing(_sol_mu) ? 0.0 : _sol_mu.tree.objective
+    loss_res["max_growth_rate"] =
+        isnothing(growth_solution) ? 0.0 : growth_solution.tree.objective
+    # ... and the least-loss fluxes and protein material amounts
+    flux_res = Dict(string(k) => v for (k, v) in loss_solution.tree.fluxes)
+    prot_res = Dict(string(k) => v for (k, v) in loss_solution.tree.gene_product_amounts)
 
-    flux_res = Dict(string(k) => v for (k, v) in _sol.tree.fluxes)
-    prot_res = Dict(string(k) => v for (k, v) in _sol.tree.gene_product_amounts)
-
-    # write flux results
+    # write all this out
     for (id, res) in [
-        ("fluxes.tsv", flux_res), 
-        ("proteins.tsv", prot_res), 
-        ("mu_fluxes.tsv", mu_flux_res), 
-        ("mu_prot_res.tsv", mu_prot_res), 
+        ("fluxes.tsv", flux_res),
+        ("proteins.tsv", prot_res),
+        ("mu_fluxes.tsv", mu_flux_res),
+        ("mu_prot_res.tsv", mu_prot_res),
+        ("losses.tsv", loss_res),
     ]
-
         open(joinpath(root_dir, id), "a") do io
             for (k, v) in res
                 write(io, join((iter, k, v), "\t"), "\n")
             end
         end
     end
-    
-    # write losses
-    open(joinpath(root_dir, "losses.tsv"), "a") do io
-        for (k, v) in loss_res
-            write(io, join((iter, k, v), "\t"), "\n")
-        end
-    end
 
-    # write kapps
+    # and also compute and write out the kapps
     open(joinpath(root_dir, "kapps.tsv"), "a") do io
         for (i, p) in enumerate(parameters)
             write(
                 io,
                 join(
-                    (iter, string(p), st.g_x[i], parameter_values[p] / (3600 * 1e-6)),
+                    (iter, string(p), st.g_x[i], parameter_values[p] / unit_correction),
                     "\t",
                 ),
                 "\n",
@@ -149,119 +189,110 @@ function cb(st, enz_basic, enz, parameters, opt, iterstate, loss_state, tstart, 
         end
     end
 
-    @info """Progress:
-    Iterations= $iter
-    Objective = $obj"""
+    @info "Progress:" iter obj
 
-    # termination
+    # terminate if the optimization progress visibly halts
     push!(loss_state, obj)
     if length(loss_state) > 2
-        l1 = loss_state[end]
-        l2 = loss_state[end-1]
-        abs(l1 - l2) <= 1e-8 && return true
+        if abs(loss_state[end] - loss_state[end-1]) <= termination_tolerance
+            return true
+        end
     end
 
     false
 end
 
-function run_multiple(session, variant_index)
-    n = parse(Int, variant_index)
-    total_variants = 200
-    total_processes = 10
-    depth = Int(total_variants / total_processes)
-    ds = collect(0:depth-1)
+"""
+This runs a single optimization problem (on a condition variant, and there may
+be multiple replicates to avoid collisions with multiple threads)
+"""
+function run(replicate, condition, variant; config)
 
-    conditions = ["Glucose" , "Succinate", "Alanine", "Glutamate", "Ribose", "Acetate"]
-    # conditions = ["Acetate", "Alanine"]
-    # conditions = ["Acetate",]
-    # conditions = ["Alanine",]
-
-    variants = string.([depth*n - d for d in ds])
-    
-    for condition in conditions
-        for variant in variants
-            try
-                run(session, condition, variant)
-            catch err
-                @warn "$condition run $variant failed."
-            end
-        end
-    end
-end
-
-function run(
-    session,
-    condition,
-    variant;
-)
-
-    @info "Threads = " * string(num_threads)
-    @info "Session = " * session
-    @info "Condition = " * condition
-    @info "Variant = " * variant
+    @info "Run start!" num_threads replicate condition variant
 
     kapp_lb = 0.1 # 1/s
     kapp_ub = 1e7 # 1/s
 
-    GRB_ENV = Gurobi.Env(
-        Dict{String,Any}(
-            "NumericFocus" => 3,
-            "OutputFlag" => 0,
-            "ThreadLimit" => num_threads,
-        ),
-    )
-    opt = () -> Gurobi.Optimizer(GRB_ENV)
-
-    # diff model
-    model_root = "results/parameter_estimation/differentiable_models/$condition"
+    # load the differentiable models
+    model_root = (config.diff_model_path, condition)
 
     enz_basic = deserialize(joinpath(model_root, "ecfbamodel_$variant.js"))
     parameter_values = deserialize(joinpath(model_root, "parametervalues_$variant.js"))
     enz = deserialize(joinpath(model_root, "lossmodel_$variant.js"))
     enz_kkt = deserialize(joinpath(model_root, "kkteqns_$variant.js"))
-    (_, _, _, parameters, _, _, _) = enz_kkt;
+    (_, _, _, parameters, _, _, _) = enz_kkt
 
-    results_name = condition * "-" * variant
+    # make space for the outputs
+    save_dir = joinpath("results_descent", replicate, "$condition-$variant")
+    mkpath(save_dir)
 
-    save_dir = joinpath("results_descent", session)
-    isdir(save_dir) || mkdir(save_dir)
-
-    save_dir = joinpath(save_dir, results_name)
-    isdir(save_dir) || mkdir(save_dir)
-
-    # init
+    # initialize the values for optimization
     pvs = [log(parameter_values[p]) for p in parameters]
-    iterstate = [0,]
+    iterstate = [0]
     loss_state = Float64[]
     tstart = now()
+    lower_bounds = fill(log(kapp_lb * unit_correction), length(pvs))
+    upper_bounds = fill(log(kapp_ub * unit_correction), length(pvs))
 
-    lower = fill(log(kapp_lb * unit_correction), length(pvs))
-    upper = fill(log(kapp_ub * unit_correction), length(pvs))
-    inner_opt = LBFGS(;
-        m=5,
+    # set up the optimization pipeline
+    loss_optimizer = LBFGS(;
+        m = 5,
         # alphaguess = LineSearches.InitialPrevious(),
         # linesearch = LineSearches.MoreThuente(),
     )
-    opts = Optim.Options(
+    options = Optim.Options(
         iterations = 2_000,
         outer_iterations = 1_000,
         f_abstol = 1e-8,
         g_tol = 1e-8,
         outer_g_abstol = 1e-8,
-        time_limit  = 60 * 20, # timeout after x minutes
-        callback = x -> cb(x, enz_basic, enz, parameters, opt, iterstate, loss_state, tstart, save_dir; save_every = 10),
-    )
-
-    res = optimize(
-        NLSolversBase.only_fg!(
-            (F, G, x) -> fg!(F, G, x, enz_kkt, enz, opt, parameters)
+        time_limit = timeout_seconds,
+        callback = x -> cb(
+            x,
+            enz_basic,
+            enz,
+            parameters,
+            optimizer,
+            iterstate,
+            loss_state,
+            tstart,
+            save_dir;
+            save_every = 10,
         ),
-        lower,
-        upper,
-        pvs, 
-        Fminbox(inner_opt),
-        opts
     )
 
-    res
+    # run it
+    return optimize(
+        NLSolversBase.only_fg!(
+            (F, G, x) -> fg!(F, G, x, enz_kkt, enz, optimizer, parameters),
+        ),
+        lower_bounds,
+        upper_bounds,
+        pvs,
+        Fminbox(loss_optimizer),
+        options,
+    )
+    # the results are not really returned but instead properly stashed away
+    # by the callback function
+end
+
+"""
+Convenience array starter for `run`.
+"""
+function run_many(;
+    replicates = 1:10,
+    conditions = config.conditions,
+    variants = 1:config.n_variants,
+)
+    for replicate in replicates
+        for condition in conditions
+            for variant in variants
+                try
+                    run(replicate, condition, variant)
+                catch err
+                    @warn "optimization failure detected" replicate condition variant
+                end
+            end
+        end
+    end
 end
