@@ -1,7 +1,7 @@
 using DataFrames, DataFramesMeta, CSV, Statistics
 using Serialization, JSON
 using VibrioNatriegens
-using Gurobi, COBREXA
+using SCIP, COBREXA
 import COBREXA as X
 import AbstractFBCModels as A
 import ConstraintTrees as C
@@ -113,7 +113,7 @@ for (condition, variant) in dirs
             model,
             pvs;
             objective = model.objective.value,
-            optimizer = Gurobi.Optimizer,
+            optimizer = SCIP.Optimizer,
             sense = X.Maximal,
         )
         push!(df,
@@ -133,7 +133,7 @@ for (condition, variant) in dirs
             enz,
             pvs;
             objective = enz.loss_total.value,
-            optimizer = Gurobi.Optimizer,
+            optimizer = SCIP.Optimizer,
             sense = X.Minimal,
         )
         push!(

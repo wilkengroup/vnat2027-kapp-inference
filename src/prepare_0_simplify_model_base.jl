@@ -50,7 +50,7 @@ function simplify_base_model(; condition, config, optimizer)
     # blocked reactions
     carbon_source_rid = config.carbon_sources[condition]
     model.reactions[carbon_source_rid].lower_bound = config.test_carbon_source_lb
-    vsols = flux_variability_analysis(model, optimizer = Gurobi.Optimizer)
+    vsols = flux_variability_analysis(model, optimizer = SCIP.Optimizer)
     blocked_rxns = [string(k) for (k, (lb, ub)) in vsols if lb ≈ 0 && ub ≈ 0]
     model.reactions[carbon_source_rid].lower_bound = 0
 
@@ -125,7 +125,7 @@ function simplify_base_model(; condition, config, optimizer)
     # check if model can grow in each condition
     carbon_source_rid = carbonsources[condition]
     model.reactions[carbon_source_rid].lower_bound = config.test_carbon_source_lb
-    sol = flux_balance_analysis(model, optimizer = Gurobi.Optimizer)
+    sol = flux_balance_analysis(model, optimizer = SCIP.Optimizer)
     isnothing(sol) &&
         error(Exception("Producing a simplified model for $condition has failed."))
     @info "$condition solves with objective: $(sol.objective)"

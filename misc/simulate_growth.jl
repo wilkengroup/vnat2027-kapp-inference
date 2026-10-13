@@ -1,7 +1,7 @@
 using DataFrames, DataFramesMeta, CSV, Statistics
 using Serialization, JSON
 using VibrioNatriegens
-using Gurobi, COBREXA
+using SCIP, COBREXA
 import COBREXA as X
 import AbstractFBCModels as A
 import ConstraintTrees as C
@@ -116,7 +116,7 @@ function get_growth_prediction(condition; use_ml, use_kmax, use_kapp)
 
     sol = X.optimized_values(
         ct,
-        optimizer = Gurobi.Optimizer,
+        optimizer = SCIP.Optimizer,
         objective = ct.objective.value,
         sense = X.Maximal,
     )

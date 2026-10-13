@@ -1,7 +1,7 @@
 using DataFrames, DataFramesMeta, CSV, Statistics
 using Serialization, JSON
 using VibrioNatriegens
-using Gurobi, COBREXA, DifferentiableMetabolism
+using SCIP, COBREXA, DifferentiableMetabolism
 
 import COBREXA as X
 import AbstractFBCModels as A
@@ -30,7 +30,7 @@ function prep_model(
     @info "starting model prep" condition config.n_variants membrane_fractrion prot_mass_fraction
 
     @info "simplifying model base" condition
-    simplify_base_model(; condition, config, optimizer = Gurobi.Optimizer)
+    simplify_base_model(; condition, config, optimizer = SCIP.Optimizer)
 
     @info "preparing minimal models" condition
     prepare_minimal_model(;
@@ -38,7 +38,7 @@ function prep_model(
         membrane_fraction,
         config.n_variants,
         config,
-        optimizer = Gurobi.Optimizer,
+        optimizer = SCIP.Optimizer,
     )
 
     @info "serializing omics" condition
@@ -57,7 +57,7 @@ function prep_model(
         membrane_fraction,
         config.n_variants,
         config,
-        optimizer = Gurobi.Optimizer
+        optimizer = SCIP.Optimizer
     )
 
     @info "done" condition

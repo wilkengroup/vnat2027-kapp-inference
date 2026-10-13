@@ -5,7 +5,7 @@ import ConstraintTrees as C
 import NLSolversBase
 
 using Serialization
-using Gurobi, COBREXA, JuMP
+using SCIP, COBREXA, JuMP
 using DifferentiableMetabolism, ConstraintTrees
 using LinearAlgebra
 using VibrioNatriegens
@@ -19,10 +19,10 @@ const timeout_seconds = 20 * 60 # 20 minutes per problem seems sensible
 const unit_correction = (3600 * 1e-6)
 const termination_tolerance = 1e-8
 
-gurobi_config = Gurobi.Env(
+gurobi_config = SCIP.Env(
     Dict{String,Any}("NumericFocus" => 3, "OutputFlag" => 0, "ThreadLimit" => num_threads),
 )
-optimizer = () -> Gurobi.Optimizer(gurobi_config)
+optimizer = () -> SCIP.Optimizer(gurobi_config)
 
 # we usually parallelize all of this externaly, so thread limit is 1 to avoid
 # thrashing over individual threads
