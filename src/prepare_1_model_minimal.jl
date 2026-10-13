@@ -7,6 +7,8 @@ function prepare_minimal_model(;
     membrane_fraction,
     flux_tol = 1e-3,
     optimizer,
+    settings,
+    config,
 )
 
     # kcats are saved in 1/s; we convert this to protein flux in umol/h (this
@@ -19,7 +21,7 @@ function prepare_minimal_model(;
     # solve).
     kcat_predictions = Dict(
         k => 3 * v * scale_kcat for
-        (k, v) in merge(config.kcat_prediction, config.kcat_prediction_quirks)
+        (k, v) in merge(config.kcat_predictions, config.kcat_prediction_quirks)
     )
 
     kcat_lb = 0.1 * scale_kcat
@@ -53,7 +55,7 @@ function prepare_minimal_model(;
 
         kiter > config.base_fluxes_iterations && error(
             Exception(
-                "Iteration limit hit, could not prepare sufficient minimal models ($k/config.$n_variants)",
+                "Iteration limit hit, could not prepare sufficient minimal models ($k/$(config.n_variants)",
             ),
         )
 
@@ -80,8 +82,8 @@ function prepare_minimal_model(;
         end
 
         # load model, feed it with the desired carbon source
-        model = deserialize("$(save_dir)/$(condition)/simplified.js")
-        model.reactions[carbon_sources[condition]].lower_bound = -1000.0
+        model = deserialize(joinpath(save_dir, "simplified.js"))
+        model.reactions[config.carbon_sources[condition]].lower_bound = -1000.0
 
         # assemble various stuff
         rid_grrs = Dict(
@@ -123,6 +125,7 @@ function prepare_minimal_model(;
         sol = X.optimized_values(
             ct;
             optimizer,
+            settings,
             objective = ct.objective.value,
             sense = X.Maximal,
         )
@@ -135,7 +138,7 @@ function prepare_minimal_model(;
         end
 
         # purge out all inactive reactions
-        for (k, v) in sol_fluxes
+        for (k, v) in sol.fluxes
             abs(v) < flux_tol || continue
             rid = string(k)
             delete!(model.reactions, rid)
@@ -145,7 +148,7 @@ function prepare_minimal_model(;
         # sanity test that the usual futile cycles are gone
         check_ok=true
         for (check, rids) in config.minimal_model_cycle_checks
-            if all(haskey(Ref(model.reactions), rids))
+            if all(haskey.(Ref(model.reactions), rids))
                 @warn "Model contains a futile cycle" kiter check rids
                 check_ok=false
             end

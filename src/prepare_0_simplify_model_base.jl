@@ -9,7 +9,7 @@ Remove superfluous transporters.
 
 Prunes isozymes.
 """
-function simplify_base_model(; condition, config, optimizer)
+function simplify_base_model(; condition, config, optimizer, settings)
 
     model = VibrioNatriegens.build_model()
 
@@ -31,7 +31,7 @@ function simplify_base_model(; condition, config, optimizer)
     # source condition. Keep these but delete all the other ones.
     for rid in keys(model.reactions)
         if is_transporter_name(rid)
-            if !(rid in config.transporters_to_keep)
+            if !(rid in config.transporters_to_keep[condition])
                 delete!(model.reactions, rid)
             end
         end
@@ -50,7 +50,7 @@ function simplify_base_model(; condition, config, optimizer)
     # blocked reactions
     carbon_source_rid = config.carbon_sources[condition]
     model.reactions[carbon_source_rid].lower_bound = config.test_carbon_source_lb
-    vsols = flux_variability_analysis(model, optimizer = SCIP.Optimizer)
+    vsols = flux_variability_analysis(model; optimizer, settings)
     blocked_rxns = [string(k) for (k, (lb, ub)) in vsols if lb ≈ 0 && ub ≈ 0]
     model.reactions[carbon_source_rid].lower_bound = 0
 
@@ -123,9 +123,9 @@ function simplify_base_model(; condition, config, optimizer)
     remove_orphans!(model)
 
     # check if model can grow in each condition
-    carbon_source_rid = carbonsources[condition]
+    carbon_source_rid = config.carbon_sources[condition]
     model.reactions[carbon_source_rid].lower_bound = config.test_carbon_source_lb
-    sol = flux_balance_analysis(model, optimizer = SCIP.Optimizer)
+    sol = flux_balance_analysis(model; optimizer, settings)
     isnothing(sol) &&
         error(Exception("Producing a simplified model for $condition has failed."))
     @info "$condition solves with objective: $(sol.objective)"

@@ -16,12 +16,14 @@ end
 Take a minimal model with omics information and prepare all material for
 differentiating it.
 """
-function prepare_diff_model(variant;
+function prepare_diff_model(
+    variant;
     condition,
     prot_mass_fraction,
     membrane_fraction,
     config,
     optimizer,
+    settings,
     save_dir,
 )
 
@@ -60,7 +62,7 @@ function prepare_diff_model(variant;
 
     # collect all observed protein abundances related to the model
     measured_prots = filter(keys(molfd)) do gid
-        haskey(model.genes, gid)
+        haskey(model.genes, string(gid))
     end
 
     # find proteins that are not measured but involved in a complex that
@@ -105,8 +107,8 @@ function prepare_diff_model(variant;
     # we also add proteins that are really big (in the upper quartile)
     pthresh = quantile(collect(values(massfd)), 0.75)
     for (gid, mass) in massfd
-        if v >= pthresh
-            push!(measured_biggest, k)
+        if mass >= pthresh
+            push!(measured_biggest, gid)
         end
     end
 
@@ -121,6 +123,10 @@ function prepare_diff_model(variant;
     # finally, the proteins that do not belong to this "relevant" set are
     # pruned from the measured ones
     measured_prots = collect(intersect(measured_prots, measured_biggest))
+
+    # update the unmeasured things
+    # TODO is this update needed?
+    # unmeasured_prots = intersect(unmeasured_prots, setdiff(Symbol.(collect(keys(model.genes))), measured_prots))
 
     # Some proteins were not detected but seem to be present in active
     # isozymes, so we avoid them in the descent computation later.
@@ -264,6 +270,7 @@ function prepare_diff_model(variant;
         objective = enz.loss_total.value,#
         sense = X.Minimal,
         optimizer,
+        settings,
     )
     isnothing(sol) && error("descent is infeasible in model $condition/$variant")
 

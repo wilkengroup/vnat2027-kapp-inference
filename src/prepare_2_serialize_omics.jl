@@ -2,16 +2,11 @@
 """
 This simply glues proteomic measurements to the generated model variants
 """
-function prepare_omics_models(;
-    condition,
-    prot_mass_fraction,
-    membrane_fraction,
-    config,
-)
+function prepare_omics_models(; condition, prot_mass_fraction, membrane_fraction, config)
     save_dir = joinpath(config.omics_path, condition)
     mkpath(save_dir)
 
-    masses = gene_product_molar_masses
+    masses = config.gene_product_molar_masses
 
     for variant in string.(1:config.n_variants)
 

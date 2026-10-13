@@ -21,9 +21,9 @@ A huge common configuration object for the whole reconstruction and analysis.
 """
 global_config = (
     conditions = all_conditions,
-    n_variants = 200,
+    n_variants = 5,
     default_carbon_source = "EX_15903",
-    transporters_to_be_removed = Set(
+    transporters_to_remove = Set(
         String(r.RID) for r in CSV.File(
             "results/parameter_estimation/transporter_simplification/transporters.tsv",
         ) if is_transporter_name(String(r.RID))
