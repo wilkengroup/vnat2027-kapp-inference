@@ -23,3 +23,6 @@ Serialization = "9e88b42a-f829-5b0c-bbe9-9e923198166b"
 Statistics = "10745b16-79ce-11e8-11f9-7d13ad32a3b2"
 TimerOutputs = "a759f4b9-e2f1-59dc-863e-4aeb61b1ea8f"
 VibrioNatriegens = "77bc8a8b-a793-4fc4-98ef-9bd1d8b8270c"
+
+[compat]
+ConstraintTrees = "1.11.2"
