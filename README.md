@@ -34,19 +34,35 @@ necessary packages in an environment:
   ```
 - type `instantiate`, which should install all required dependencies
 
-With packages installed, you can first run the model building step:
+With packages installed, you first set up the global constants in the
+configuration file `config.jl`. Mainly, there's a variable for the number of
+variants of each model to be randomly generated and examined.
+
+With the config set up, you can run the model-building step:
 
 ```sh
 julia --project=. prepare_models.jl
 ```
 
-and then the actual parameter optimization step:
+...and then the actual parameter optimization step:
 
 ```sh
-julia --project=. run_descent.jl
+julia --project=. -e 'include("run_descent.jl"); run_many();'
 ```
 
-The computation takes several dozen minutes to a few hours on recent hardware
-that we tested (acquired between 2015 and 2025).
+The last computation step is _large_ and takes quite a lot of time even on
+modern hardware. You can split the whole computation by passing small subsets
+of the whole exploration space to `run_many`, which examines all model variants
+and conditions in several replicates (see the default options in
+`run_descent.jl`). For example, you can only examine a single replicate of one
+single condition in a given run with:
 
-Outputs will be available in ...
+```sh
+julia --project=. -e 'include("run_descent.jl"); run_many(conditions=["Succinate"], replicates=[1]);'
+```
+
+The full computation takes several dozen minutes to a few hours on recent
+hardware that we tested (acquired between 2015 and 2025).
+
+The intermediate model are generated into directory `results/`. The data from
+optimization of kinetic parameters are written out into `results_descent/`.
