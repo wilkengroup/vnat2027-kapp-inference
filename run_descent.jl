@@ -5,24 +5,14 @@ import ConstraintTrees as C
 import NLSolversBase
 
 using Serialization
-using SCIP, COBREXA, JuMP
+using COBREXA, JuMP
+using Gurobi
 using DifferentiableMetabolism, ConstraintTrees
 using LinearAlgebra
 using VibrioNatriegens
 using Optim, LineSearches
-using DataFrames, DataFramesMeta
+using DataFrames, DataFramesMeta, CSV
 using Dates
-
-source("config.jl")
-
-const timeout_seconds = 20 * 60 # 20 minutes per problem seems sensible
-const unit_correction = (3600 * 1e-6)
-const termination_tolerance = 1e-8
-
-gurobi_config = SCIP.Env(
-    Dict{String,Any}("NumericFocus" => 3, "OutputFlag" => 0, "ThreadLimit" => num_threads),
-)
-optimizer = () -> SCIP.Optimizer(gurobi_config)
 
 # we usually parallelize all of this externaly, so thread limit is 1 to avoid
 # thrashing over individual threads
@@ -30,6 +20,18 @@ optimizer = () -> SCIP.Optimizer(gurobi_config)
 # (makes sense to increase this for local testing)
 num_threads = 1
 BLAS.set_num_threads(num_threads)
+# end of blas
+
+include("config.jl")
+
+const timeout_seconds = 20 * 60 # 20 minutes per problem seems sensible
+const unit_correction = (3600 * 1e-6)
+const termination_tolerance = 1e-8
+
+gurobi_config = Gurobi.Env(
+    Dict{String,Any}("NumericFocus" => 3, "OutputFlag" => 0, "ThreadLimit" => num_threads),
+)
+optimizer = () -> Gurobi.Optimizer(gurobi_config)
 
 """
 This optimizes and differentiates the given model at the optimum, for the
@@ -206,7 +208,7 @@ end
 This runs a single optimization problem (on a condition variant, and there may
 be multiple replicates to avoid collisions with multiple threads)
 """
-function run(replicate, condition, variant; config)
+function run(; replicate, condition, variant, config)
 
     @info "Run start!" num_threads replicate condition variant
 
@@ -214,7 +216,7 @@ function run(replicate, condition, variant; config)
     kapp_ub = 1e7 # 1/s
 
     # load the differentiable models
-    model_root = (config.diff_model_path, condition)
+    model_root = joinpath(config.diff_model_path, condition)
 
     enz_basic = deserialize(joinpath(model_root, "ecfbamodel_$variant.js"))
     parameter_values = deserialize(joinpath(model_root, "parametervalues_$variant.js"))
@@ -223,7 +225,7 @@ function run(replicate, condition, variant; config)
     (_, _, _, parameters, _, _, _) = enz_kkt
 
     # make space for the outputs
-    save_dir = joinpath("results_descent", replicate, "$condition-$variant")
+    save_dir = joinpath("results_descent", string(replicate), "$condition-$variant")
     mkpath(save_dir)
 
     # initialize the values for optimization
@@ -281,16 +283,17 @@ Convenience array starter for `run`.
 """
 function run_many(;
     replicates = 1:10,
-    conditions = config.conditions,
+    config = global_config,
     variants = 1:config.n_variants,
+    conditions = config.conditions,
 )
     for replicate in replicates
         for condition in conditions
             for variant in variants
                 try
-                    run(replicate, condition, variant)
+                    run(; replicate, condition, variant, config)
                 catch err
-                    @warn "optimization failure detected" replicate condition variant
+                    @error "optimization failure detected" replicate condition variant err
                 end
             end
         end

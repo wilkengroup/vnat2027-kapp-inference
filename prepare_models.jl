@@ -1,7 +1,8 @@
 using DataFrames, DataFramesMeta, CSV, Statistics
 using Serialization, JSON
 using VibrioNatriegens
-using HiGHS, COBREXA, DifferentiableMetabolism
+using COBREXA, DifferentiableMetabolism
+using Gurobi
 
 import COBREXA as X
 import AbstractFBCModels as A
@@ -20,7 +21,7 @@ include("src/prepare_2_serialize_omics.jl")
 include("src/prepare_3_differentiable_model.jl")
 
 function prep_model(condition; membrane_fraction = 0.12, prot_mass_fraction = 0.458, config)
-    optimizer = HiGHS.Optimizer
+    optimizer = Gurobi.Optimizer
     settings = [
     #unsilence,
     #set_optimizer_attribute("solver", "simplex"),
