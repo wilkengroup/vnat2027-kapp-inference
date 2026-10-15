@@ -78,7 +78,7 @@ function prepare_minimal_model(;
 
         # apply condition-specific quirks
         for rid in get(config.quirks_remove_reactions_in_condition, condition, [])
-            delete!(fd, rid) # PTA
+            delete!(fd, rid)
         end
 
         # load model, feed it with the desired carbon source

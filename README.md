@@ -1,7 +1,7 @@
 
 # Vibrio natriegens model parameter optimization
 
-This repository contains supporting material for paper *Wilken, St Elmo, et al.
+This repository contains supporting material for paper *Wilken, et al.
 "Multi-omic data fusion reveals the in vivo enzyme kinetics of Vibrio
 natriegens at the genome-scale." (2026)*, currently residing at
 <https://www.biorxiv.org/content/10.64898/2026.06.02.729587v1.abstract>.
@@ -9,13 +9,12 @@ natriegens at the genome-scale." (2026)*, currently residing at
 The code does the following:
 
 - it builds many differentiable *V. natriegens* models with parameters derived
-  from proteomics measurements (there are many models to compensate for
+  from proteomic and fluxomic measurements (there are many models to compensate for
   measurement uncertainty without solving probabilistic linear optimization
   problems)
-- as the main goal, it optimizes the current state-of-the-art estimates of
-  reaction enzymatic efficiency parameters (in short, k-cats) to provide a
-  better, preferentially mechanistic explanation of the observed live colonies
-  of *V. natriegens*.
+- as the main goal, it optimizes estimates of reaction kinetic parameters
+  (kcats) to provide mechanistic explanation of the observed fast growth of *V.
+  natriegens*.
 
 # How-to
 
@@ -30,7 +29,7 @@ necessary packages in an environment:
 - then enter packaging mode by pressing `]`
 - install the Vibrio model from the repository:
   ```
-  add https://github.com/wilkengroup/VibrioNatriegens.git#v0.2
+  add https://github.com/wilkengroup/VibrioNatriegens.git#main
   ```
 - type `instantiate`, which should install all required dependencies
 
@@ -41,7 +40,7 @@ variants of each model to be randomly generated and examined.
 With the config set up, you can run the model-building step:
 
 ```sh
-julia --project=. prepare_models.jl
+julia --project=. 'prepare_models.jl; main([]);'
 ```
 
 ...and then the actual parameter optimization step:
