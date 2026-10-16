@@ -61,6 +61,7 @@ function prepare_minimal_model(;
 
         fluxes = DataFrame(CSV.File(config.base_fluxes_csv))
         @rsubset!(fluxes, :Condition == condition, abs(:Flux) >= flux_tol)
+        
         # remove TKT: this reaction is modeled as a lumped reaction in 13C, so
         # we ignore it completely
         @rsubset!(fluxes, :RID != "10508")

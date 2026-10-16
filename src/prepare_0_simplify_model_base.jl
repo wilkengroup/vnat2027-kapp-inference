@@ -66,7 +66,7 @@ function simplify_base_model(; condition, config, optimizer, settings)
     end
     protein_mean_fraction = Dict(r.Protein => r.MF for r in eachrow(qprot))
 
-    # remove reactions where most of the enzymes are not measured
+    # remove reactions where most of the protein (subunits) are not measured
     for (rid, rxn) in model.reactions
         rid in config.reaction_enzymes_always_present && continue
         isnothing(rxn.gene_association) && continue
