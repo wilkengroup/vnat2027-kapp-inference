@@ -154,10 +154,9 @@ function cb(
     obj = loss_solution.tree.loss_total
     loss_res = Dict(
         string(id) => v for
-        (id, v) in loss_solution.tree if startswith("loss_", string(id))
+        (id, v) in loss_solution.tree if startswith(string(id), "loss_",)
     )
-    loss_res["max_growth_rate"] =
-        isnothing(growth_solution) ? 0.0 : growth_solution.tree.objective
+    loss_res["max_growth_rate"] = isnothing(growth_solution) ? 0.0 : growth_solution.tree.objective
     # ... and the least-loss fluxes and protein material amounts
     flux_res = Dict(string(k) => v for (k, v) in loss_solution.tree.fluxes)
     prot_res = Dict(string(k) => v for (k, v) in loss_solution.tree.gene_product_amounts)
@@ -229,7 +228,7 @@ function run(; replicate, condition, variant, config)
     mkpath(save_dir)
 
     # initialize the values for optimization
-    pvs = [log(parameter_values[p]) for p in parameters]
+    pvs = [log(parameter_values[p] * 2^(2 * rand() - 1)) for p in parameters] # each replicate varies the initial guess by a factor of 2
     iterstate = [0]
     loss_state = Float64[]
     tstart = now()
