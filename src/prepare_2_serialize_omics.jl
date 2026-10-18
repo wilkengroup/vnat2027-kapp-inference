@@ -23,6 +23,7 @@ function prepare_omics_models(; condition, prot_mass_fraction, membrane_fraction
             sigma = std(log.(:MassFraction))
             :MF = isnan(sigma) ? exp(mu) : exp(rand(Normal(mu, sigma))) # just use mean if not observed in all replicates
         end
+        qprot.MF ./= sum(qprot.MF) # normalize again 
 
         # the measurements are in nmol/gDW so we convert to mmol
         @rtransform!(qprot, :nmol_gdw = 1e6 * :MF * prot_mass_fraction / masses[:Protein])
