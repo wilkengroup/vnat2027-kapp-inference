@@ -24,7 +24,7 @@ BLAS.set_num_threads(num_threads)
 
 include("config.jl")
 
-const timeout_seconds = 20 * 60 # 20 minutes per problem seems sensible
+const timeout_minutes = 20 # 20 minutes per problem seems sensible
 const unit_correction = (3600 * 1e-6)
 const termination_tolerance = 1e-8
 
@@ -105,9 +105,12 @@ function cb(
 
     # if it looks like we got stuck on a problem (all should be solved roughly
     # under 20 minutes, more like 10) we just bail out
-    if now() - tstart > Millisecond(1000 * timeout_seconds)
+    elapsed_time = now() - tstart
+    elapsed_time = elapsed_time.value / 1000 / 60
+    if elapsed_time > timeout_minutes
         return true
     end
+    
 
     # update iteration counter
     iterstate[1] += 1
@@ -190,7 +193,7 @@ function cb(
         end
     end
 
-    @info "Progress:" iter obj
+    @info "Progress:" iter obj elapsed_time
 
     # terminate if the optimization progress visibly halts
     push!(loss_state, obj)
@@ -247,7 +250,7 @@ function run(; replicate, condition, variant, config)
         f_abstol = 1e-8,
         g_tol = 1e-8,
         outer_g_abstol = 1e-8,
-        time_limit = timeout_seconds,
+        time_limit = timeout_minutes,
         callback = x -> cb(
             x,
             enz_basic,
@@ -281,7 +284,7 @@ end
 Convenience array starter for `run`.
 """
 function run_many(;
-    replicates = 1:10,
+    replicates = 1:3,
     config = global_config,
     variants = 1:config.n_variants,
     conditions = config.conditions,

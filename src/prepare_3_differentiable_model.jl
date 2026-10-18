@@ -272,7 +272,10 @@ function prepare_diff_model(
         optimizer,
         settings,
     )
-    isnothing(sol) && error("descent is infeasible in model $condition/$variant")
+    isnothing(sol) && (
+        @warn("descent is infeasible in model $condition/$variant");
+        return nothing
+    )
 
     # Finally we prepare the base for the differentiable model
     # construction

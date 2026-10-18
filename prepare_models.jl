@@ -3,6 +3,7 @@ using Serialization, JSON
 using VibrioNatriegens
 using COBREXA, DifferentiableMetabolism
 using Gurobi
+using Distributions
 
 import COBREXA as X
 import AbstractFBCModels as A

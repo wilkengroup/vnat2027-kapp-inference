@@ -17,15 +17,12 @@ function prepare_omics_models(; condition, prot_mass_fraction, membrane_fraction
         qprot = DataFrame(CSV.File(config.quantitative_proteomics_csv))
         @rsubset!(qprot, :Condition == condition)
 
-        # randomly select a replicate and use that mass fraction
-        rs = unique(qprot.Replicate)
-        idx = rand(rs)
-        @rsubset!(qprot, :Replicate == idx)
-
-        # we take the mean mass fraction for each protein
-        # qprot = @by qprot :Protein begin
-        #     :MF = mean(:MassFraction)
-        # end
+        # sample mass fraction for each protein from observed distribution
+        qprot = @by qprot :Protein @astable begin
+            mu = mean(log.(:MassFraction))
+            sigma = std(log.(:MassFraction))
+            :MF = isnan(sigma) ? exp(mu) : exp(rand(Normal(mu, sigma))) # just use mean if not observed in all replicates
+        end
 
         # the measurements are in nmol/gDW so we convert to mmol
         @rtransform!(qprot, :nmol_gdw = 1e6 * :MF * prot_mass_fraction / masses[:Protein])
