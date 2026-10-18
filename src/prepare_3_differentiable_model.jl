@@ -125,8 +125,7 @@ function prepare_diff_model(
     measured_prots = collect(intersect(measured_prots, measured_biggest))
 
     # update the unmeasured things
-    # TODO is this update needed?
-    # unmeasured_prots = intersect(unmeasured_prots, setdiff(Symbol.(collect(keys(model.genes))), measured_prots))
+    unmeasured_prots = intersect(unmeasured_prots, setdiff(Symbol.(collect(keys(model.genes))), measured_prots))
 
     # Some proteins were not detected but seem to be present in active
     # isozymes, so we avoid them in the descent computation later.
