@@ -232,7 +232,7 @@ function run(; replicate, condition, variant, config)
     mkpath(save_dir)
 
     # initialize the values for optimization
-    pvs = [parameter_values[p] * (0.1 * rand() - 0.05 + 1)  for p in parameters] # each replicate varies the initial guess by a factor of 2
+    pvs = [log(parameter_values[p] * (0.1 * rand() - 0.05 + 1))  for p in parameters] # each replicate varies the initial guess by a factor of 2
     iterstate = [0]
     loss_state = Float64[]
     tstart = now()
@@ -285,7 +285,7 @@ end
 Convenience array starter for `run`.
 """
 function run_many(;
-    replicates = 1:3,
+    replicates = 1:10,
     config = global_config,
     variants = 1:config.n_variants,
     conditions = config.conditions,
