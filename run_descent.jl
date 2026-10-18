@@ -24,7 +24,7 @@ BLAS.set_num_threads(num_threads)
 
 include("config.jl")
 
-const timeout_minutes = 20 # 20 minutes per problem seems sensible
+const timeout_minutes = 20.0 # 20 minutes per problem seems sensible
 const unit_correction = (3600 * 1e-6)
 const termination_tolerance = 1e-8
 
@@ -106,11 +106,11 @@ function cb(
     # if it looks like we got stuck on a problem (all should be solved roughly
     # under 20 minutes, more like 10) we just bail out
     elapsed_time = now() - tstart
-    elapsed_time = elapsed_time.value / 1000 / 60
+    elapsed_time = elapsed_time.value / 1000.0 / 60.0
     if elapsed_time > timeout_minutes
+        @warn "timeout"
         return true
-    end
-    
+    end 
 
     # update iteration counter
     iterstate[1] += 1
@@ -197,8 +197,9 @@ function cb(
 
     # terminate if the optimization progress visibly halts
     push!(loss_state, obj)
-    if length(loss_state) > 2
-        if abs(loss_state[end] - loss_state[end-1]) <= termination_tolerance
+    if length(loss_state) > 3
+        if abs(loss_state[end] - loss_state[end-1]) <= termination_tolerance && abs(loss_state[end-1] - loss_state[end-2]) <= termination_tolerance
+            @warn "stall"
             return true
         end
     end
@@ -231,7 +232,7 @@ function run(; replicate, condition, variant, config)
     mkpath(save_dir)
 
     # initialize the values for optimization
-    pvs = [log(parameter_values[p] * 2^(2 * rand() - 1)) for p in parameters] # each replicate varies the initial guess by a factor of 2
+    pvs = [parameter_values[p] * (0.1 * rand() - 0.05 + 1)  for p in parameters] # each replicate varies the initial guess by a factor of 2
     iterstate = [0]
     loss_state = Float64[]
     tstart = now()
@@ -250,7 +251,7 @@ function run(; replicate, condition, variant, config)
         f_abstol = 1e-8,
         g_tol = 1e-8,
         outer_g_abstol = 1e-8,
-        time_limit = timeout_minutes,
+        # time_limit = timeout_minutes, # this is sent to Optim's timer, rather do this manually
         callback = x -> cb(
             x,
             enz_basic,
