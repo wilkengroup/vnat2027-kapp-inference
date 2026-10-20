@@ -15,7 +15,7 @@ for replicate in readdir("results_descent")
 end
 
 df = vcat(dfs...)
-@rsubset!(df, :Loss in ["loss_flux", "loss_measured_proteome"])
+@rsubset!(df, :Loss in ["loss_total"])
 
 final_val = @by df [:Condition, :Replicate, :Variant, :Loss] @astable begin
     idxs = sortperm(:Iteration)
@@ -23,7 +23,7 @@ final_val = @by df [:Condition, :Replicate, :Variant, :Loss] @astable begin
     :InitialValue = :Value[idxs[1]]
 end
 @rtransform!(final_val, :Improvement = log10(:InitialValue / :FinalValue))
-@rsubset!(final_val, :Improvement >= 1.6)
+@rsubset!(final_val, :Improvement >= 1.8)
 @select!(final_val, :Condition, :Replicate, :Variant,)
 final_val = @by final_val [:Condition, :Replicate, :Variant] begin
     :X = 1    
@@ -79,6 +79,7 @@ order_conditions = ["Acetate", "Glutamate", "Ribose", "Alanine", "Succinate", "G
 data(d) * mapping(:Condition => sorter(order_conditions), :Kapp => log10) * visual(RainClouds) |> draw(
     axis = (
         # yscale = log10,
+        limits = ((nothing, nothing), (-1, 6)),
     ),
     figure = (
         size = (800, 600),

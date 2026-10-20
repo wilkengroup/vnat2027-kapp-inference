@@ -14,7 +14,7 @@ for replicate in readdir("results_descent")
 end
 
 df = vcat(dfs...)
-@rsubset!(df, :Loss in ["loss_flux", "loss_measured_proteome"])
+@rsubset!(df, :Loss in ["loss_flux", "loss_measured_proteome", "loss_total"])
 @rtransform!(df, :RepVar =  "V" * string(:Variant) * "-R"*string(:Replicate))
 
 final_val = @by df [:Condition, :RepVar, :Loss] @astable begin
@@ -23,7 +23,7 @@ final_val = @by df [:Condition, :RepVar, :Loss] @astable begin
     :InitialValue = :Value[idxs[1]]
 end
 @rtransform!(final_val, :Improvement = log10(:InitialValue / :FinalValue))
-@rsubset!(final_val, :Improvement >= 1.8 && :Loss == "loss_flux")
+@rsubset!(final_val, :Improvement >= 1.8 && :Loss == "loss_total")
 @select!(final_val, :Condition, :RepVar)
 
 df = innerjoin(df, final_val, on = [:Condition, :RepVar])
@@ -36,6 +36,6 @@ data(df) * mapping(:Iteration, :Value, col = :Loss, row = :Condition, group = :R
         xscale = log10,
     ),
     figure = (
-        size = (800, 600),
+        size = (1200, 800),
     )
 )

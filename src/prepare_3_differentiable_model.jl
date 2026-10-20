@@ -155,8 +155,7 @@ function prepare_diff_model(
     #
     # First, make a group of symbols (expressions) for parameterizing the
     # model.
-    parameter_symbols =
-        Dict(Symbol(rid) => Ex(Symbol(rid)) for rid in keys(reaction_isozymes))
+    parameter_symbols = Dict(Symbol(rid) => Ex(Symbol(rid)) for rid in keys(reaction_isozymes))
 
     # Initial values of parameters are taken from the known kcats (again,
     # only a single isozyme is considered, more isozymes shouldn't occur
@@ -203,8 +202,7 @@ function prepare_diff_model(
     # Take the constraints and make a "basic" model for later use, with
     # exact values of known measured exchanges:
     basic_model = deepcopy(enz)
-    basic_model.fluxes.ATPM.bound =
-        C.Between(config.condition_measured_atpm[condition], 1000)
+    basic_model.fluxes.ATPM.bound = C.Between(config.condition_measured_atpm[condition], 1000)
     for (k, v) in cond_fluxes_dict
         startswith(string(k), "EX_") || continue
         basic_model.fluxes[k].bound = C.EqualTo(v)
