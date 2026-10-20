@@ -44,18 +44,15 @@ function prepare_diff_model(
     total_capacity = prot_mass_fraction * total_proteome_in_model * 1e6
 
     # load condition-specific data
-    cond_fluxes_dict =
-        deserialize(joinpath(config.omics_path, condition, "fluxes_$variant.js"))
+    cond_fluxes_dict = deserialize(joinpath(config.omics_path, condition, "fluxes_$variant.js"))
     mu = cond_fluxes_dict[:BIOMASS]
     delete!(cond_fluxes_dict, :BIOMASS)
 
     # get the number of available flux observations in the data
-    n_flux_observations =
-        count(haskey.(Ref(model.reactions), string.(keys(cond_fluxes_dict))))
+    n_flux_observations = count(haskey.(Ref(model.reactions), string.(keys(cond_fluxes_dict))))
 
     # load the initial parameter values
-    reaction_isozymes =
-        deserialize(joinpath(config.model_path, condition, "reaction_isozymes_$variant.js"))
+    reaction_isozymes = deserialize(joinpath(config.model_path, condition, "reaction_isozymes_$variant.js"))
 
     # find the gene IDs of membrane proteins for the membrane bound
     membrane_gids = get_membrane_genes(model)
@@ -139,6 +136,20 @@ function prepare_diff_model(
             delete!(reaction_isozymes, rid)
         end
     end
+
+    # Add a quality control step where enzymes that have a very small mass
+    # fraction are not descended on since there is larger uncertainty in their
+    # proteomics
+    for (rid, isos) in reaction_isozymes
+        for (iso_id, iso) in isos
+            mtot = sum(get(massfd, Symbol(gid), 0.0) for gid in keys(iso.gene_product_stoichiometry))
+            mtot < config.isozyme_mass_fraction_threshold && delete!(isos, iso_id)
+        end
+        isempty(isos) && delete!(reaction_isozymes, rid)
+    end
+
+    # get final set of measured proteins
+    measured_prots = setdiff(measured_prots, [massfd[Symbol(gid)] for (k, v) in massfd if v < config.isozyme_mass_fraction_threshold])
 
     # We can start building the model.
     #

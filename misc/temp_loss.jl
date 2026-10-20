@@ -23,10 +23,10 @@ final_val = @by df [:Condition, :RepVar, :Loss] @astable begin
     :InitialValue = :Value[idxs[1]]
 end
 @rtransform!(final_val, :Improvement = log10(:InitialValue / :FinalValue))
-@rsubset!(final_val, :Improvement >= 1.6)
-@select!(final_val, :Condition, :RepVar, :Loss)
+@rsubset!(final_val, :Improvement >= 1.8 && :Loss == "loss_flux")
+@select!(final_val, :Condition, :RepVar)
 
-df = innerjoin(df, final_val, on = [:Condition, :RepVar, :Loss])
+df = innerjoin(df, final_val, on = [:Condition, :RepVar])
 
 data(df) * mapping(:Iteration, :Value, col = :Loss, row = :Condition, group = :RepVar, color = :Condition) * visual(Lines) |> draw(
     axis = (
@@ -36,6 +36,6 @@ data(df) * mapping(:Iteration, :Value, col = :Loss, row = :Condition, group = :R
         xscale = log10,
     ),
     figure = (
-        size = (800, 800),
+        size = (800, 600),
     )
 )

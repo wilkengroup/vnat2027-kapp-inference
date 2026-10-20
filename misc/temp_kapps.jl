@@ -23,7 +23,7 @@ final_val = @by df [:Condition, :Replicate, :Variant, :Loss] @astable begin
     :InitialValue = :Value[idxs[1]]
 end
 @rtransform!(final_val, :Improvement = log10(:InitialValue / :FinalValue))
-@rsubset!(final_val, :Improvement >= 1.5)
+@rsubset!(final_val, :Improvement >= 1.6)
 @select!(final_val, :Condition, :Replicate, :Variant,)
 final_val = @by final_val [:Condition, :Replicate, :Variant] begin
     :X = 1    
@@ -64,24 +64,24 @@ data(@rsubset(kapps, :Condition == "Acetate")) * mapping(:Ratio, layout = :Varia
 )
 
 #across variants
-@rsubset!(kapps, :Ratio == 0)
+@rsubset!(kapps, abs(:Ratio) <= 0.1)
+
 d = @by kapps [:Condition, :RID] begin
-    :Rm = mean(:Ratio)
+    :Rm = mean(abs.(:Ratio))
     :Kapp = mean(:Kapp_min)
 end
-
-@rsubset!(d, :Rm == 0)
 
 d = @by d [:Condition, :RID] begin
     :Kapp = mean(:Kapp)
 end
 
-data(d) * mapping(:Condition, :Kapp => log10) * visual(RainClouds) |> draw(
+order_conditions = ["Acetate", "Glutamate", "Ribose", "Alanine", "Succinate", "Glucose"]
+data(d) * mapping(:Condition => sorter(order_conditions), :Kapp => log10) * visual(RainClouds) |> draw(
     axis = (
         # yscale = log10,
     ),
     figure = (
-        size = (800,800),
+        size = (800, 600),
     ),
 )
 
@@ -89,3 +89,9 @@ kmax = @by d :RID begin
     :kmax = maximum(:Kapp)
 end
 10^mean(log10.(kmax.kmax))
+median(kmax.kmax)
+
+
+@by d :Condition begin
+    :M = median(:Kapp)
+end

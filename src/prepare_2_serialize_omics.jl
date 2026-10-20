@@ -17,10 +17,11 @@ function prepare_omics_models(; condition, prot_mass_fraction, membrane_fraction
         qprot = DataFrame(CSV.File(config.quantitative_proteomics_csv))
         @rsubset!(qprot, :Condition == condition)
 
-        # sample mass fraction for each protein from observed distribution
+        # mass fraction for each protein from proteomics
         qprot = @by qprot :Protein @astable begin
             :MF = mean(:MassFraction)
         end
+        qprot.MF ./= sum(qprot.MF) # normalize
 
         # the measurements are in nmol/gDW so we convert to mmol
         @rtransform!(qprot, :nmol_gdw = 1e6 * :MF * prot_mass_fraction / masses[:Protein])

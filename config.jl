@@ -21,7 +21,7 @@ A huge common configuration object for the whole reconstruction and analysis for
 """
 global_config = (
     conditions = all_conditions,
-    n_variants = 50,
+    n_variants = 20,
     default_carbon_source = "EX_15903",
     transporters_to_remove = Set(
         String(r.RID) for r in CSV.File(
@@ -142,5 +142,6 @@ global_config = (
         "10116" => "33023", # GND
         "18253" => "12653", # ME
     ),
+    isozyme_mass_fraction_threshold = 1e-7,
 )
 
