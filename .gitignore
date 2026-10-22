@@ -12,4 +12,5 @@ growth_rate_predictions.csv
 
 .*.swp
 
-cut_off
+cutoffe6
+*.js

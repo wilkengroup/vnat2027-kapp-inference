@@ -149,7 +149,7 @@ function prepare_diff_model(
     end
 
     # get final set of measured proteins
-    measured_prots = setdiff(measured_prots, [massfd[Symbol(gid)] for (k, v) in massfd if v < config.isozyme_mass_fraction_threshold])
+    measured_prots = setdiff(measured_prots, [massfd[Symbol(gid)] for (gid, mf) in massfd if mf < config.isozyme_mass_fraction_threshold])
 
     # We can start building the model.
     #
@@ -246,7 +246,7 @@ function prepare_diff_model(
         :loss_measured_proteome^C.Constraint(;
             value = sum(
                 C.squared(1 - C.value(enz.gene_product_amounts[gid]) / molfd[gid]) for
-                gid in measured_prots
+                gid in measured_prots if haskey(enz.gene_product_amounts, gid)
             ) / length(measured_prots),
             bound = nothing,
         )
