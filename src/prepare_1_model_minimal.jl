@@ -61,10 +61,12 @@ function prepare_minimal_model(;
 
         fluxes = DataFrame(CSV.File(config.base_fluxes_csv))
         @rsubset!(fluxes, :Condition == condition, abs(:Flux) >= flux_tol)
-        # remove TKT: this reaction is modeled as a lumped reaction in 13C, so
-        # we ignore it completely
-        @rsubset!(fluxes, :RID != "10508")
-
+        
+        # Ignore some flux measurements
+        for rid in config.ignore_flux_measurements
+            @rsubset!(fluxes, :RID != rid)
+        end
+        
         # pick the i-th iteration from the somewhat holey numbering in the
         # table
         flux_iters = unique(sort(fluxes.Iteration))[kiter]
@@ -78,7 +80,7 @@ function prepare_minimal_model(;
 
         # apply condition-specific quirks
         for rid in get(config.quirks_remove_reactions_in_condition, condition, [])
-            delete!(fd, rid) # PTA
+            delete!(fd, rid)
         end
 
         # load model, feed it with the desired carbon source

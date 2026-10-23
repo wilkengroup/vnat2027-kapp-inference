@@ -11,3 +11,6 @@ best_fit_kapps.csv
 growth_rate_predictions.csv
 
 .*.swp
+
+misc/*
+s*.js

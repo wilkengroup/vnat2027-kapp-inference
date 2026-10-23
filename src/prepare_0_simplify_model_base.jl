@@ -64,29 +64,8 @@ function simplify_base_model(; condition, config, optimizer, settings)
     qprot = @by qprot :Protein begin
         :MF = mean(:MassFraction)
     end
+    qprot.MF ./= sum(qprot.MF) # normalize
     protein_mean_fraction = Dict(r.Protein => r.MF for r in eachrow(qprot))
-
-    # remove reactions where most of the enzymes are not measured
-    for (rid, rxn) in model.reactions
-        rid in config.reaction_enzymes_always_present && continue
-        isnothing(rxn.gene_association) && continue
-        grrs = rxn.gene_association
-        gid_presence = [
-            [
-                haskey(protein_mean_fraction, g) ? 1 : 0 for
-                g in keys(grr.gene_product_stoichiometry)
-            ] for grr in values(grrs)
-        ]
-
-        gid_mean_presence = [sum(t)/length(t) for t in gid_presence]
-        if count(gid_mean_presence .>= config.reaction_enzyme_presence_threshold) > 0
-            continue
-        end
-
-        # at this point we know that presence is insufficient, remove the
-        # reaction
-        delete!(model.reactions, rid)
-    end
 
     # Now prune isozymes and only keep the bigger ones.
     for (rid, rxn) in model.reactions

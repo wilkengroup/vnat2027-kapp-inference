@@ -44,18 +44,15 @@ function prepare_diff_model(
     total_capacity = prot_mass_fraction * total_proteome_in_model * 1e6
 
     # load condition-specific data
-    cond_fluxes_dict =
-        deserialize(joinpath(config.omics_path, condition, "fluxes_$variant.js"))
+    cond_fluxes_dict = deserialize(joinpath(config.omics_path, condition, "fluxes_$variant.js"))
     mu = cond_fluxes_dict[:BIOMASS]
     delete!(cond_fluxes_dict, :BIOMASS)
 
     # get the number of available flux observations in the data
-    n_flux_observations =
-        count(haskey.(Ref(model.reactions), string.(keys(cond_fluxes_dict))))
+    n_flux_observations = count(haskey.(Ref(model.reactions), string.(keys(cond_fluxes_dict))))
 
     # load the initial parameter values
-    reaction_isozymes =
-        deserialize(joinpath(config.model_path, condition, "reaction_isozymes_$variant.js"))
+    reaction_isozymes = deserialize(joinpath(config.model_path, condition, "reaction_isozymes_$variant.js"))
 
     # find the gene IDs of membrane proteins for the membrane bound
     membrane_gids = get_membrane_genes(model)
@@ -64,10 +61,6 @@ function prepare_diff_model(
     measured_prots = filter(keys(molfd)) do gid
         haskey(model.genes, string(gid))
     end
-
-    # find proteins that are not measured but involved in a complex that
-    # is recorded
-    unmeasured_prots = setdiff(Symbol.(collect(keys(model.genes))), measured_prots)
 
     # collect the list of proteins in isozymes that are active
     get_stoich(iso) = Symbol.(collect(keys(iso.gene_product_stoichiometry)))
@@ -124,9 +117,9 @@ function prepare_diff_model(
     # pruned from the measured ones
     measured_prots = collect(intersect(measured_prots, measured_biggest))
 
-    # update the unmeasured things
-    # TODO is this update needed?
-    # unmeasured_prots = intersect(unmeasured_prots, setdiff(Symbol.(collect(keys(model.genes))), measured_prots))
+    # find proteins that are not measured but involved in a complex that
+    # is recorded
+    unmeasured_prots = setdiff(Symbol.(collect(keys(model.genes))), measured_prots)
 
     # Some proteins were not detected but seem to be present in active
     # isozymes, so we avoid them in the descent computation later.
@@ -141,12 +134,25 @@ function prepare_diff_model(
         end
     end
 
+    # Add a quality control step where enzymes that have a very small mass
+    # fraction are not descended on since there is larger uncertainty in their
+    # proteomics
+    for (rid, isos) in reaction_isozymes
+        for (iso_id, iso) in isos
+            mtot = sum(get(massfd, Symbol(gid), 0.0) for gid in keys(iso.gene_product_stoichiometry))
+            mtot < config.isozyme_mass_fraction_threshold && delete!(isos, iso_id)
+        end
+        isempty(isos) && delete!(reaction_isozymes, rid)
+    end
+
+    # get final set of measured proteins
+    measured_prots = setdiff(measured_prots, [massfd[Symbol(gid)] for (gid, mf) in massfd if mf < config.isozyme_mass_fraction_threshold])
+
     # We can start building the model.
     #
     # First, make a group of symbols (expressions) for parameterizing the
     # model.
-    parameter_symbols =
-        Dict(Symbol(rid) => Ex(Symbol(rid)) for rid in keys(reaction_isozymes))
+    parameter_symbols = Dict(Symbol(rid) => Ex(Symbol(rid)) for rid in keys(reaction_isozymes))
 
     # Initial values of parameters are taken from the known kcats (again,
     # only a single isozyme is considered, more isozymes shouldn't occur
@@ -193,8 +199,7 @@ function prepare_diff_model(
     # Take the constraints and make a "basic" model for later use, with
     # exact values of known measured exchanges:
     basic_model = deepcopy(enz)
-    basic_model.fluxes.ATPM.bound =
-        C.Between(config.condition_measured_atpm[condition], 1000)
+    basic_model.fluxes.ATPM.bound = C.Between(config.condition_measured_atpm[condition], 1000)
     for (k, v) in cond_fluxes_dict
         startswith(string(k), "EX_") || continue
         basic_model.fluxes[k].bound = C.EqualTo(v)
@@ -238,7 +243,7 @@ function prepare_diff_model(
         :loss_measured_proteome^C.Constraint(;
             value = sum(
                 C.squared(1 - C.value(enz.gene_product_amounts[gid]) / molfd[gid]) for
-                gid in measured_prots
+                gid in measured_prots if haskey(enz.gene_product_amounts, gid)
             ) / length(measured_prots),
             bound = nothing,
         )
@@ -272,7 +277,10 @@ function prepare_diff_model(
         optimizer,
         settings,
     )
-    isnothing(sol) && error("descent is infeasible in model $condition/$variant")
+    isnothing(sol) && (
+        @warn("descent is infeasible in model $condition/$variant");
+        return nothing
+    )
 
     # Finally we prepare the base for the differentiable model
     # construction

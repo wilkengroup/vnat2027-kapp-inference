@@ -24,7 +24,7 @@ BLAS.set_num_threads(num_threads)
 
 include("config.jl")
 
-const timeout_seconds = 20 * 60 # 20 minutes per problem seems sensible
+const timeout_minutes = 20.0 # 20 minutes per problem seems sensible
 const unit_correction = (3600 * 1e-6)
 const termination_tolerance = 1e-8
 
@@ -105,7 +105,10 @@ function cb(
 
     # if it looks like we got stuck on a problem (all should be solved roughly
     # under 20 minutes, more like 10) we just bail out
-    if now() - tstart > Millisecond(1000 * timeout_seconds)
+    elapsed_time = now() - tstart
+    elapsed_time = elapsed_time.value / 1000.0 / 60.0
+    if elapsed_time > timeout_minutes
+        @warn "Optimization timeout"
         return true
     end
 
@@ -154,10 +157,9 @@ function cb(
     obj = loss_solution.tree.loss_total
     loss_res = Dict(
         string(id) => v for
-        (id, v) in loss_solution.tree if startswith("loss_", string(id))
+        (id, v) in loss_solution.tree if startswith(string(id), "loss_",)
     )
-    loss_res["max_growth_rate"] =
-        isnothing(growth_solution) ? 0.0 : growth_solution.tree.objective
+    loss_res["max_growth_rate"] = isnothing(growth_solution) ? 0.0 : growth_solution.tree.objective
     # ... and the least-loss fluxes and protein material amounts
     flux_res = Dict(string(k) => v for (k, v) in loss_solution.tree.fluxes)
     prot_res = Dict(string(k) => v for (k, v) in loss_solution.tree.gene_product_amounts)
@@ -191,12 +193,13 @@ function cb(
         end
     end
 
-    @info "Progress:" iter obj
+    @info "Progress:" iter obj elapsed_time
 
     # terminate if the optimization progress visibly halts
     push!(loss_state, obj)
-    if length(loss_state) > 2
-        if abs(loss_state[end] - loss_state[end-1]) <= termination_tolerance
+    if length(loss_state) > 3
+        if abs(loss_state[end] - loss_state[end-1]) <= termination_tolerance && abs(loss_state[end-1] - loss_state[end-2]) <= termination_tolerance
+            @warn "Stalled optimization"
             return true
         end
     end
@@ -229,7 +232,7 @@ function run(; replicate, condition, variant, config)
     mkpath(save_dir)
 
     # initialize the values for optimization
-    pvs = [log(parameter_values[p]) for p in parameters]
+    pvs = [log(parameter_values[p] * (config.replicate_variability * rand() - config.replicate_variability/2 + 1))  for p in parameters] # each replicate varies the initial guess by a factor of 2
     iterstate = [0]
     loss_state = Float64[]
     tstart = now()
@@ -248,7 +251,7 @@ function run(; replicate, condition, variant, config)
         f_abstol = 1e-8,
         g_tol = 1e-8,
         outer_g_abstol = 1e-8,
-        time_limit = timeout_seconds,
+        # time_limit = timeout_minutes, # this is sent to Optim's timer, rather do this manually
         callback = x -> cb(
             x,
             enz_basic,

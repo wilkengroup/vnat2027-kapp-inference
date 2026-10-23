@@ -17,11 +17,11 @@ is_transporter_name(rid) =
     startswith(rid, "PTS_")
 
 """
-A huge common configuration object for the whole reconstruction and analysis.
+A huge common configuration object for the whole reconstruction and analysis for V. natriegens.
 """
 global_config = (
     conditions = all_conditions,
-    n_variants = 5,
+    n_variants = 100,
     default_carbon_source = "EX_15903",
     transporters_to_remove = Set(
         String(r.RID) for r in CSV.File(
@@ -142,4 +142,8 @@ global_config = (
         "10116" => "33023", # GND
         "18253" => "12653", # ME
     ),
+    isozyme_mass_fraction_threshold = 1e-6,
+    replicate_variability = 0.1, # how much wiggle room to give initial kapp guesses
+    ignore_flux_measurements = ["10508",], # TKT is lumped in MFA estimates
 )
+
