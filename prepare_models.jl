@@ -1,7 +1,9 @@
 using DataFrames, DataFramesMeta, CSV, Statistics
 using Serialization, JSON
 using VibrioNatriegens
-using Gurobi, COBREXA, DifferentiableMetabolism
+using COBREXA, DifferentiableMetabolism
+using Gurobi
+using Distributions
 
 import COBREXA as X
 import AbstractFBCModels as A
@@ -9,37 +11,57 @@ import ConstraintTrees as C
 import FastDifferentiation as F
 const Ex = F.Node
 import DifferentiableMetabolism as D
+import Random
 
-include("utils_model_builder.jl")
+include("config.jl")
 
-include("prepare_0_simplify_model_base.jl")
-include("prepare_1_model_minimal.jl")
-include("prepare_2_serialize_omics.jl")
-include("prepare_3_differentiable_model.jl")
+include("src/utils_model_builder.jl")
+include("src/prepare_0_simplify_model_base.jl")
+include("src/prepare_1_model_minimal.jl")
+include("src/prepare_2_serialize_omics.jl")
+include("src/prepare_3_differentiable_model.jl")
 
-function prep_model(condition)
+function prep_model(condition; membrane_fraction = 0.12, prot_mass_fraction = 0.458, config)
+    optimizer = Gurobi.Optimizer
+    settings = [
+    #unsilence,
+    #set_optimizer_attribute("solver", "simplex"),
+    #set_optimizer_attribute("simplex_strategy", 4),
+    #set_optimizer_attribute("parallel", "off"),
+    #set_optimizer_attribute("primal_feasibility_tolerance", 1e-8),
+    #set_optimizer_attribute("primal_residual_tolerance", 1e-8),
+    #set_optimizer_attribute("optimality_tolerance", 1e-5),
+    ]
 
-    prot_mass_fraction = 0.458
-    membrane_fraction = 0.12
-    NVARIANTS = 200
+    # TODO n_variants is in config now
+    @info "starting model prep" condition config.n_variants membrane_fraction prot_mass_fraction
 
-    @info "0] Simplify model base"
-    outcome = simplify_base_model(condition, prot_mass_fraction, membrane_fraction, NVARIANTS)
-    outcome || error("Could not simplify model for $condition")
+    @info "simplifying model base" condition
+    simplify_base_model(; condition, config, optimizer, settings)
 
-    @info "1] Prepare minimal model"
-    outcome = prepare_minimal_model(condition, prot_mass_fraction, membrane_fraction, NVARIANTS)
-    outcome || error("Could not prepare minimal models for $condition")
+    @info "preparing minimal models" condition
+    prepare_minimal_model(; condition, membrane_fraction, config, optimizer, settings)
 
-    @info "2] Serialize omics"
-    outcome = get_omics(condition, prot_mass_fraction, membrane_fraction, NVARIANTS)
-    outcome || error("Could not prepare omics for $condition")
+    @info "serializing omics" condition
+    prepare_omics_models(; condition, prot_mass_fraction, membrane_fraction, config)
 
-    @info "3] Prepare differentiable models"
-    outcome = get_diff_models(condition, prot_mass_fraction, membrane_fraction, NVARIANTS)
-    outcome || error("Could not prepare differentiable models for $condition")
+    @info "preparing differentiable models" condition
+    prepare_diff_models(;
+        condition,
+        prot_mass_fraction,
+        membrane_fraction,
+        config,
+        optimizer,
+        settings,
+    )
 
-    @info "DONE!"
+    @info "done" condition
     nothing
 end
 
+function (@main)(ARGS)
+    Random.seed!(2026)
+    for condition in global_config.conditions
+        prep_model(condition; config = global_config)
+    end
+end
