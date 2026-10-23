@@ -62,10 +62,6 @@ function prepare_diff_model(
         haskey(model.genes, string(gid))
     end
 
-    # find proteins that are not measured but involved in a complex that
-    # is recorded
-    unmeasured_prots = setdiff(Symbol.(collect(keys(model.genes))), measured_prots)
-
     # collect the list of proteins in isozymes that are active
     get_stoich(iso) = Symbol.(collect(keys(iso.gene_product_stoichiometry)))
     protein_in_active_isozymes = unique(
@@ -121,8 +117,9 @@ function prepare_diff_model(
     # pruned from the measured ones
     measured_prots = collect(intersect(measured_prots, measured_biggest))
 
-    # update the unmeasured things
-    unmeasured_prots = intersect(unmeasured_prots, setdiff(Symbol.(collect(keys(model.genes))), measured_prots))
+    # find proteins that are not measured but involved in a complex that
+    # is recorded
+    unmeasured_prots = setdiff(Symbol.(collect(keys(model.genes))), measured_prots)
 
     # Some proteins were not detected but seem to be present in active
     # isozymes, so we avoid them in the descent computation later.

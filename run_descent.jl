@@ -108,9 +108,9 @@ function cb(
     elapsed_time = now() - tstart
     elapsed_time = elapsed_time.value / 1000.0 / 60.0
     if elapsed_time > timeout_minutes
-        @warn "timeout"
+        @warn "Optimization timeout"
         return true
-    end 
+    end
 
     # update iteration counter
     iterstate[1] += 1
@@ -199,7 +199,7 @@ function cb(
     push!(loss_state, obj)
     if length(loss_state) > 3
         if abs(loss_state[end] - loss_state[end-1]) <= termination_tolerance && abs(loss_state[end-1] - loss_state[end-2]) <= termination_tolerance
-            @warn "stall"
+            @warn "Stalled optimization"
             return true
         end
     end
@@ -232,7 +232,7 @@ function run(; replicate, condition, variant, config)
     mkpath(save_dir)
 
     # initialize the values for optimization
-    pvs = [log(parameter_values[p] * (0.1 * rand() - 0.05 + 1))  for p in parameters] # each replicate varies the initial guess by a factor of 2
+    pvs = [log(parameter_values[p] * (config.replicate_variability * rand() - config.replicate_variability/2 + 1))  for p in parameters] # each replicate varies the initial guess by a factor of 2
     iterstate = [0]
     loss_state = Float64[]
     tstart = now()
