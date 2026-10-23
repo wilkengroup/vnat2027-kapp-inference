@@ -29,7 +29,7 @@ necessary packages in an environment:
 - then enter packaging mode by pressing `]`
 - install the Vibrio model from the repository:
   ```
-  add https://github.com/wilkengroup/VibrioNatriegens.git#main
+  add https://github.com/wilkengroup/VibrioNatriegens.git#v0.2
   ```
 - type `instantiate`, which should install all required dependencies
 
@@ -40,7 +40,7 @@ variants of each model to be randomly generated and examined.
 With the config set up, you can run the model-building step:
 
 ```sh
-julia --project=. 'prepare_models.jl; main([]);'
+julia --project=. -e 'include("prepare_models.jl"); main([]);'
 ```
 
 ...and then the actual parameter optimization step:
