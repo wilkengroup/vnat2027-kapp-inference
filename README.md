@@ -40,7 +40,7 @@ variants of each model to be randomly generated and examined.
 With the config set up, you can run the model-building step:
 
 ```sh
-julia --project=. -e 'include("prepare_models.jl"); main([]);'
+julia --project=. 'prepare_models.jl'
 ```
 
 ...and then the actual parameter optimization step:
