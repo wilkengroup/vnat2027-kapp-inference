@@ -14,23 +14,14 @@ function simplify_base_model(model; condition, config, optimizer, settings)
     # disable the default carbon source
     model.reactions[config.default_carbon_source].lower_bound = 0
 
-    # remove transporters; if kept set GRR to nothing
-    for (rid, rxn) in model.reactions
-        if is_transporter_name(model, rid)
-            if rid in config.transporters_to_remove
-                delete!(model.reactions, rid)
-            end
-            # no transporters get GRRs
-            rxn.gene_association = nothing
-        end
-    end
-
     # Some transporters match the experimental observations for the carbon
     # source condition. Keep these but delete all the other ones.
     for rid in keys(model.reactions)
         if is_transporter_name(model, rid)
             if !(rid in config.transporters_to_keep[condition])
                 delete!(model.reactions, rid)
+            else
+                model.reactions[rid].gene_association = nothing
             end
         end
     end
