@@ -15,7 +15,8 @@ function simplify_base_model(model; condition, config, optimizer, settings)
     model.reactions[config.default_carbon_source].lower_bound = 0
 
     # Some transporters match the experimental observations for the carbon
-    # source condition. Keep these but delete all the other ones.
+    # source condition. Keep these but delete all the other ones. Remove GRRs
+    # for transporters, quantitative proteome not good enough yet.
     for rid in keys(model.reactions)
         if is_transporter_name(model, rid)
             if !(rid in config.transporters_to_keep[condition])

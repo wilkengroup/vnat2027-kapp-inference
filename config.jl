@@ -66,17 +66,17 @@ vnat_config = (
     quantitative_proteomics_csv = "results/proteomics/quantitative_proteome.csv",
     reaction_enzyme_presence_threshold = 0.25, # some reactions don't have decent coverage, we ignore those
     reaction_enzymes_always_present = ["28094", "25213", "28386", "15009", "23864"], # ...except for the ones that are required for biomass production
-    model_path = "results/parameter_estimation/models",
-    omics_path = "results/parameter_estimation/omics",
-    diff_model_path = "results/parameter_estimation/differentiable_models",
+    model_path = "parameter_estimation/models/vnat",
+    omics_path = "parameter_estimation/omics/vnat",
+    diff_model_path = "parameter_estimation/differentiable_models/vnat",
     gene_product_molar_masses = Dict(
         CSV.File(
-            "data/proteomics/vnatriegens/vnat_molar_masses.csv",
+            "data/proteomics/vnat/vnat_molar_masses.csv",
             drop = ["Length"],
             types = [String, Float64, Float64],
         ),
     ),
-    kcat_predictions = Dict(CSV.File("results/turnup/kcat_predictions.csv")),
+    kcat_predictions = Dict(CSV.File("data/turnup/vnat/kcat_predictions.csv")),
     kcat_prediction_quirks = Dict(
         "H_ATPsynthase" => 1000.0,
         "Na_ATPsynthase" => 1000.0,
@@ -115,7 +115,7 @@ vnat_config = (
     ),
     allowed_flux_error = 0.4,
     default_expectable_kcat = 300, # used as a default for missing data
-    base_fluxes_csv = "results/intracellular_fluxes/sampled_directional_fluxes.csv",
+    base_fluxes_csv = "data/intracellular_fluxes/vnat/sampled_directional_fluxes.csv",
     base_fluxes_iterations = 1000,
     minimal_model_cycle_checks = Dict(
         "FBP and PFK" => ["16109", "11064"],
