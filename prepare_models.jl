@@ -36,7 +36,7 @@ function prep_model(model_name, condition; membrane_fraction = 0.12, prot_mass_f
     if model_name == "vnat"
         model = VibrioNatriegens.build_model()
     elseif mode_name == "ecoli"
-        model = convert(CM.Model, A.load("data/ecoli/iJO1366.biggr.json"))
+        model = convert(CM.Model, A.load("data/ecoli/iML1515_simplified_biomass.json"))
     else
         @error("No such model!")
     end
