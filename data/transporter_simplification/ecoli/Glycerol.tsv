@@ -1,11 +1,17 @@
 RID,Name
+EX_ac_e,Acetate exchange
+EX_co2_e,Carbon dioxide exchange
+EX_h2o_e,Water exchange
+EX_h_e,Proton exchange
+EX_so4_e,Sulfate exchange
+EX_nh4_e,Ammonia exchange
+EX_o2_e,Oxygen exchange
+EX_pi_e,Phosphate exchange
+EX_glyc_e,Glycerol exchange
 ACt2rpp,Acetate reversible transport via proton symport (periplasm)
 ACtex,Acetate transport via diffusion (extracellular to periplasm)
-ATPS4rpp,ATP synthase (four protons for one ATP) (periplasm)
-BIOMASS_Ec_iML1515_core_75p37M,E. coli biomass objective function (iML1515) - core - with 75.37 GAM estimate
 CO2tex,CO2 transport via diffusion (extracellular to periplasm)
 CO2tpp,CO2 transporter via diffusion (periplasm)
-CYTBO3_4pp,Cytochrome oxidase bo3 (ubiquinol-8: 4 protons) (periplasm)
 DALAt2pp,D-alanine transport in via proton symport (periplasm)
 GLYCtex,Glycerol transport via diffusion (extracellular to periplasm)
 GLYCtpp,Glycerol transport via channel (periplasm)
@@ -14,10 +20,6 @@ H2Otpp,H2O transport via diffusion (periplasm)
 Htex,Proton transport via diffusion (extracellular to periplasm)
 K2L4Aabcpp,KDO(2)-lipid IV A transport via ABC system (periplasm)
 K2L4Aabctex,KDO(2)-lipid IV A transport via ABC system (periplasm to extracellular)
-MPTG,Murein polymerizing transglycosylase
-NADH16pp,NADH dehydrogenase (ubiquinone-8 & 3 protons) (periplasm)
-NADH17pp,NADH dehydrogenase (menaquinone-8 & 3 protons) (periplasm)
-NADH18pp,NADH dehydrogenase (demethylmenaquinone-8 & 3 protons) (periplasm)
 NH4tex,Ammonia transport via diffusion (extracellular to periplasm)
 NH4tpp,Ammonia reversible transport (periplasm)
 O2tex,Oxygen transport via diffusion (extracellular to periplasm)

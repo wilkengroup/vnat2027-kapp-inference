@@ -93,15 +93,14 @@ function prepare_minimal_model(;
             rid in A.reactions(model) if !isnothing(model.reactions[rid].gene_association)
         )
 
-        reaction_isozymes =
-            Dict(k => Dict(kk => vx(vv, k) for (kk, vv) in v) for (k, v) in rid_grrs)
+        reaction_isozymes = Dict(k => Dict(kk => vx(vv, k) for (kk, vv) in v) for (k, v) in rid_grrs)
 
         membrane_gids = get_membrane_genes(model)
         all_gids = collect(keys(model.genes))
         # total capacity is:
         # g/gprot * gprot/gDW * un-scaling
         # (the scaling needs to be synced with scale_kcat!)
-        total_cap = 0.30 * 0.45 * 1e6
+        total_cap = config.metabolic_proteome_fraction * config.prot_mass_fraction * 1e6
 
         # make a CT of the model
         ct = enzyme_constrained_flux_balance_constraints(

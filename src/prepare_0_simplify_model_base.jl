@@ -22,7 +22,9 @@ function simplify_base_model(model; condition, config, optimizer, settings)
             if !(rid in config.transporters_to_keep[condition])
                 delete!(model.reactions, rid)
             else
-                model.reactions[rid].gene_association = nothing
+                if !(rid in config.metabolic_transporters) # keep the GRRs of metabolic transporters
+                    model.reactions[rid].gene_association = nothing
+                end
             end
         end
     end

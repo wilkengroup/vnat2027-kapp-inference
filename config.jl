@@ -132,7 +132,10 @@ vnat_config = (
     ),
     isozyme_mass_fraction_threshold = 1e-6,
     replicate_variability = 0.1, # how much wiggle room to give initial kapp guesses
-    ignore_flux_measurements = ["10508",], # TKT is lumped in MFA estimates
+    ignore_flux_measurements = ["10508",], # TKT is lumped in MFA estimate
+    membrane_fraction = 0.12, #gprot/gprottotal
+    prot_mass_fraction = 0.458, # g/gDW
+    metabolic_proteome_fraction = 0.3, # gprot/gprottotal
 )
 
 ecoli_conditions = [
@@ -182,6 +185,11 @@ ecoli_config = (
             )
         ] for condition in ecoli_conditions
     ),
+    metabolic_transporters = [
+        String(r.RID) for r in CSV.File(
+            "data/transporter_simplification/ecoli/$metabolic_transporters.csv",
+        )
+    ],
     quirks_remove_reactions_in_condition = Dict(
         # Acetate uptake does not happen through this pathway, fix it.
         "Acetate" => [
@@ -254,4 +262,7 @@ ecoli_config = (
     isozyme_mass_fraction_threshold = 1e-6,
     replicate_variability = 0.1, # how much wiggle room to give initial kapp guesses
     ignore_flux_measurements = [],
+    membrane_fraction = 0.12, #gprot/gprottotal
+    prot_mass_fraction = 0.55, # g/gDW
+    metabolic_proteome_fraction = 0.3, # gprot/gprottotal
 )

@@ -22,14 +22,14 @@ include("src/prepare_1_model_minimal.jl")
 include("src/prepare_2_serialize_omics.jl")
 include("src/prepare_3_differentiable_model.jl")
 
-function prep_model(model_name, condition; membrane_fraction = 0.12, prot_mass_fraction = 0.458, config)
+function prep_model(model_name, condition; config)
     optimizer = Gurobi.Optimizer
     settings = []
 
     if model_name == "vnat"
         model = VibrioNatriegens.build_model()
     elseif model_name == "ecoli"
-        model = EscherichiaColi.build_model(simplify_biomass = true)
+        model = EscherichiaColi.build_model(simplify_biomass = true, rename_biomass = true)
     else
         @error("No such model!")
     end
