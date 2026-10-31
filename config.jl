@@ -19,7 +19,7 @@ vnat_config = (
     transporters_to_keep = Dict(
         condition => [
             String(r.RID) for r in CSV.File(
-                "data/model/transporter_simplification/vnat/$condition.tsv",
+                "data/transporter_simplification/vnat/$condition.tsv",
             )
         ] for condition in vn_all_conditions
     ),
@@ -178,7 +178,7 @@ ecoli_config = (
     transporters_to_keep = Dict(
         condition => [
             String(r.RID) for r in CSV.File(
-                "data/model/transporter_simplification/ecoli/$condition.tsv",
+                "data/transporter_simplification/ecoli/$condition.tsv",
             )
         ] for condition in ecoli_conditions
     ),

@@ -1,12 +1,13 @@
 using DataFrames, DataFramesMeta, CSV, Statistics
 using Serialization, JSON
-using VibrioNatriegens
-using COBREXA, DifferentiableMetabolism
+using VibrioNatriegens, EscherichiaColi
+using COBREXA, DifferentiableMetabolism, JSONFBCModels
 using Gurobi
 using Distributions
 
 import COBREXA as X
 import AbstractFBCModels as A
+import .A.CanonicalModel as CM
 import ConstraintTrees as C
 import FastDifferentiation as F
 const Ex = F.Node
@@ -23,20 +24,12 @@ include("src/prepare_3_differentiable_model.jl")
 
 function prep_model(model_name, condition; membrane_fraction = 0.12, prot_mass_fraction = 0.458, config)
     optimizer = Gurobi.Optimizer
-    settings = [
-    #unsilence,
-    #set_optimizer_attribute("solver", "simplex"),
-    #set_optimizer_attribute("simplex_strategy", 4),
-    #set_optimizer_attribute("parallel", "off"),
-    #set_optimizer_attribute("primal_feasibility_tolerance", 1e-8),
-    #set_optimizer_attribute("primal_residual_tolerance", 1e-8),
-    #set_optimizer_attribute("optimality_tolerance", 1e-5),
-    ]
+    settings = []
 
     if model_name == "vnat"
         model = VibrioNatriegens.build_model()
-    elseif mode_name == "ecoli"
-        model = convert(CM.Model, A.load("data/ecoli/iML1515_simplified_biomass.json"))
+    elseif model_name == "ecoli"
+        model = EscherichiaColi.build_model(simplify_biomass = true)
     else
         @error("No such model!")
     end
@@ -44,7 +37,7 @@ function prep_model(model_name, condition; membrane_fraction = 0.12, prot_mass_f
     @info "starting model prep" model_name condition config.n_variants membrane_fraction prot_mass_fraction
 
     @info "simplifying model base" condition
-    simplify_base_model(model, model_name; condition, config, optimizer, settings)
+    simplify_base_model(model; condition, config, optimizer, settings)
 
     @info "preparing minimal models" condition
     prepare_minimal_model(; condition, membrane_fraction, config, optimizer, settings)
