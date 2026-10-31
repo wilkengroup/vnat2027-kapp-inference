@@ -7,7 +7,7 @@ vn_all_conditions = ["Glucose", "Succinate", "Alanine", "Ribose", "Glutamate", "
 """
 A helper function to identify transporter reactions.
 """
-is_transporter_name(model, rid) = model.reactions[rid].stoichiometry |> keys |> collect |> x -> last.(split.(x, "_")) |> unique |> length != 1
+is_transporter_name(model, rid) = startswith(rid, "EX_") || model.reactions[rid].stoichiometry |> keys |> collect |> x -> last.(split.(x, "_")) |> unique |> length != 1
 
 """
 A huge configuration object for the whole reconstruction and analysis for V. natriegens.
@@ -253,5 +253,5 @@ ecoli_config = (
     reaction_13c_mfa_quirks = Dict(),
     isozyme_mass_fraction_threshold = 1e-6,
     replicate_variability = 0.1, # how much wiggle room to give initial kapp guesses
-    ignore_flux_measurements = ["",],
+    ignore_flux_measurements = [],
 )
