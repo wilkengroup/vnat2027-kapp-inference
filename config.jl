@@ -178,7 +178,7 @@ ecoli_config = (
     transporters_to_keep = Dict(
         condition => [
             String(r.RID) for r in CSV.File(
-                "results/parameter_estimation/transporter_simplification/Ecoli/$condition.tsv",
+                "data/model/transporter_simplification/ecoli/$condition.tsv",
             )
         ] for condition in ecoli_conditions
     ),
@@ -191,51 +191,54 @@ ecoli_config = (
     ),
     quirks_remove_reactions = [
         # Some reactions that we know to be inactive in the environment
-        "11844", # PFL - anaerobic
-        "51616", # ATP:formate 2'-oxidoreductase" - anaerobic
-        "51620", # CTP:formate 2'-oxidoreductase" - anaerobic
-        "51624", # GTP:formate 2'-oxidoreductase" - anaerobic
-        "51628", # UTP:formate 2'-oxidoreductase" - anaerobic
-        "16601", # L-aspartate ammonia-lyase (fumarate-forming) - weak proteomic evidence
-        "46012", # MQO (quinol) - bad proteomic evidence for this reaction
-        "18229", # GLYCLTDx
-        "18169", # HOG
-        "14369", # PGLYCP
+        "PFL", # PFL - anaerobic
     ],
     test_carbon_source_lb = -20.0,
     carbon_sources = Dict(
-        "Acetate" => "EX_30089",
-        "Alanine" => "EX_57972",
-        "Glucose" => "EX_15903",
-        "Glutamate" => "EX_29985",
-        "Glycerol" => "EX_17754",
-        "Ribose" => "EX_47013",
-        "Succinate" => "EX_30031",
+    "pgi1" => "EX_glc__D_e",
+    "pgi2" => "EX_glc__D_e",
+    "pgi3" => "EX_glc__D_e",
+    "pgi4" => "EX_glc__D_e",
+    "pgi5" => "EX_glc__D_e",
+    "pgi6" => "EX_glc__D_e",
+    "pgi7" => "EX_glc__D_e",
+    "pgi8" => "EX_glc__D_e",
+    "WT1" => "EX_glc__D_e",
+    "WT2" => "EX_glc__D_e",
+    "sdh1" => "EX_glc__D_e",
+    "sdh2" => "EX_glc__D_e",
+    "sdh3" => "EX_glc__D_e",
+    "tpi1" => "EX_glc__D_e",
+    "tpi2" => "EX_glc__D_e",
+    "tpi3" => "EX_glc__D_e",
+    "tpi4" => "EX_glc__D_e",
+    "pts1" => "EX_glc__D_e",
+    "pts2" => "EX_glc__D_e",
+    "pts3" => "EX_glc__D_e",
+    "pts4" => "EX_glc__D_e",
+    "Acetate" => "EX_ac_e",
+    "Fructose" => "EX_fru_e",
+    "Galactose" => "EX_gal_e",
+    "Glucose" => "EX_glc__D_e",
+    "Glycerol" => "EX_glyc_e",
+    "Pyruvate" => "EX_pyr_e",
+    "Succinate" => "EX_succ_e", 
     ),
     # TODO this is more of actual data than a config.
-    condition_measured_atpm = Dict(
-        "Acetate" => 105.708, # from 13C
-        "Alanine" => 96.217, # 13C
-        "Glucose" => 88.675,
-        "Glutamate" => 101.82, # 13C
-        # "Glycerol" => , # no glycerol here
-        "Ribose" => 141.54, # 13C
-        "Succinate" => 54.7155,
-    ),
-    quantitative_proteomics_csv = "results/proteomics/quantitative_proteome.csv",
+    condition_measured_atpm = Dict(rid => 6.86 for rid in ecoli_conditions),
+    quantitative_proteomics_csv = "data/proteomics/ecoli/ecoli_quantitative_proteome.csv",
     reaction_enzyme_presence_threshold = 0.25, # some reactions don't have decent coverage, we ignore those
-    reaction_enzymes_always_present = ["28094", "25213", "28386", "15009", "23864"], # ...except for the ones that are required for biomass production
-    model_path = "results/parameter_estimation/models",
-    omics_path = "results/parameter_estimation/omics",
-    diff_model_path = "results/parameter_estimation/differentiable_models",
+    reaction_enzymes_always_present = [], 
+    model_path = "parameter_estimation/models/ecoli",
+    omics_path = "parameter_estimation/omics/ecoli",
+    diff_model_path = "parameter_estimation/differentiable_models/ecoli",
     gene_product_molar_masses = Dict(
         CSV.File(
-            "data/proteomics/vnatriegens/vnat_molar_masses.csv",
-            drop = ["Length"],
-            types = [String, Float64, Float64],
+            "data/proteomics/ecoli/ecoli_molar_masses.csv",
+            types = [String, Float64],
         ),
     ),
-    kcat_predictions = Dict(CSV.File("results/turnup/kcat_predictions.csv")),
+    kcat_predictions = Dict(CSV.File("data/kinetics/ecoli/heckman_kapps.csv")),
     kcat_prediction_quirks = Dict(
         "H_ATPsynthase" => 1000.0,
         "Na_ATPsynthase" => 1000.0,
