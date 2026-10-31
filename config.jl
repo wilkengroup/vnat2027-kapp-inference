@@ -19,7 +19,7 @@ vnat_config = (
     transporters_to_keep = Dict(
         condition => [
             String(r.RID) for r in CSV.File(
-                "results/parameter_estimation/transporter_simplification/Vnat/$condition.tsv",
+                "data/model/transporter_simplification/vnat/$condition.tsv",
             )
         ] for condition in vn_all_conditions
     ),
@@ -63,7 +63,7 @@ vnat_config = (
         "Ribose" => 141.54, # 13C
         "Succinate" => 54.7155,
     ),
-    quantitative_proteomics_csv = "results/proteomics/quantitative_proteome.csv",
+    quantitative_proteomics_csv = "data/proteomics/vnat/quantitative_proteome.csv",
     reaction_enzyme_presence_threshold = 0.25, # some reactions don't have decent coverage, we ignore those
     reaction_enzymes_always_present = ["28094", "25213", "28386", "15009", "23864"], # ...except for the ones that are required for biomass production
     model_path = "parameter_estimation/models/vnat",
@@ -76,7 +76,7 @@ vnat_config = (
             types = [String, Float64, Float64],
         ),
     ),
-    kcat_predictions = Dict(CSV.File("data/turnup/vnat/kcat_predictions.csv")),
+    kcat_predictions = Dict(CSV.File("data/kinetics/vnat/kcat_predictions.csv")),
     kcat_prediction_quirks = Dict(
         "H_ATPsynthase" => 1000.0,
         "Na_ATPsynthase" => 1000.0,
@@ -185,8 +185,8 @@ ecoli_config = (
     quirks_remove_reactions_in_condition = Dict(
         # Acetate uptake does not happen through this pathway, fix it.
         "Acetate" => [
-            "11352",
-            "19521", # PTAr
+            "ACKr",
+            "PTAr"
         ],
     ),
     quirks_remove_reactions = [
@@ -195,34 +195,34 @@ ecoli_config = (
     ],
     test_carbon_source_lb = -20.0,
     carbon_sources = Dict(
-    "pgi1" => "EX_glc__D_e",
-    "pgi2" => "EX_glc__D_e",
-    "pgi3" => "EX_glc__D_e",
-    "pgi4" => "EX_glc__D_e",
-    "pgi5" => "EX_glc__D_e",
-    "pgi6" => "EX_glc__D_e",
-    "pgi7" => "EX_glc__D_e",
-    "pgi8" => "EX_glc__D_e",
-    "WT1" => "EX_glc__D_e",
-    "WT2" => "EX_glc__D_e",
-    "sdh1" => "EX_glc__D_e",
-    "sdh2" => "EX_glc__D_e",
-    "sdh3" => "EX_glc__D_e",
-    "tpi1" => "EX_glc__D_e",
-    "tpi2" => "EX_glc__D_e",
-    "tpi3" => "EX_glc__D_e",
-    "tpi4" => "EX_glc__D_e",
-    "pts1" => "EX_glc__D_e",
-    "pts2" => "EX_glc__D_e",
-    "pts3" => "EX_glc__D_e",
-    "pts4" => "EX_glc__D_e",
-    "Acetate" => "EX_ac_e",
-    "Fructose" => "EX_fru_e",
-    "Galactose" => "EX_gal_e",
-    "Glucose" => "EX_glc__D_e",
-    "Glycerol" => "EX_glyc_e",
-    "Pyruvate" => "EX_pyr_e",
-    "Succinate" => "EX_succ_e", 
+        "pgi1" => "EX_glc__D_e",
+        "pgi2" => "EX_glc__D_e",
+        "pgi3" => "EX_glc__D_e",
+        "pgi4" => "EX_glc__D_e",
+        "pgi5" => "EX_glc__D_e",
+        "pgi6" => "EX_glc__D_e",
+        "pgi7" => "EX_glc__D_e",
+        "pgi8" => "EX_glc__D_e",
+        "WT1" => "EX_glc__D_e",
+        "WT2" => "EX_glc__D_e",
+        "sdh1" => "EX_glc__D_e",
+        "sdh2" => "EX_glc__D_e",
+        "sdh3" => "EX_glc__D_e",
+        "tpi1" => "EX_glc__D_e",
+        "tpi2" => "EX_glc__D_e",
+        "tpi3" => "EX_glc__D_e",
+        "tpi4" => "EX_glc__D_e",
+        "pts1" => "EX_glc__D_e",
+        "pts2" => "EX_glc__D_e",
+        "pts3" => "EX_glc__D_e",
+        "pts4" => "EX_glc__D_e",
+        "Acetate" => "EX_ac_e",
+        "Fructose" => "EX_fru_e",
+        "Galactose" => "EX_gal_e",
+        "Glucose" => "EX_glc__D_e",
+        "Glycerol" => "EX_glyc_e",
+        "Pyruvate" => "EX_pyr_e",
+        "Succinate" => "EX_succ_e", 
     ),
     # TODO this is more of actual data than a config.
     condition_measured_atpm = Dict(rid => 6.86 for rid in ecoli_conditions),
@@ -238,61 +238,20 @@ ecoli_config = (
             types = [String, Float64],
         ),
     ),
-    kcat_predictions = Dict(CSV.File("data/kinetics/ecoli/heckman_kapps.csv")),
-    kcat_prediction_quirks = Dict(
-        "H_ATPsynthase" => 1000.0,
-        "Na_ATPsynthase" => 1000.0,
-        "cyt_bo" => 200,
-        "cyt_bd" => 200,
-        "cyt_cv" => 200,
-        "cyt_bc1" => 200,
-        "nqr" => 1000,
-        "40523" => 200,
-        "12556" => 100, # PGL
-        "17089" => 100, # EDA
-        "17277" => 100, # EDD
-        # "15841" # G6PDH2r NADPH
-        # "38215" # G6PDH2r NADH
-
-        "10116" => 30,# GND
-        "33023" => 30,# GND
-        "12653" => 72.0,# ME
-        "18253" => 72.0,# ME
-
-        # "21432" # MDH
-        # "46012" # MQO membrane bound, probably slower
-
-        # increase kcats of central metabolism
-        "16249" => 1000, # G6PI
-        "11816" => 1000, # PGI
-        "16109" => 1000, # PFK
-        "14729" => 1000, # FBA
-        "18585" => 1000, # TPI
-        "14801" => 1000, # PGK
-        "15901" => 1000, # PGM
-        "10164" => 1000, # ENO
-        "18157" => 1000, # PYK
-        "28042" => 200, # PDH
-        "17661" => 1000, # SUCOAS
-    ),
+    kcat_predictions = Dict(CSV.File("data/kinetics/ecoli/heckman_kmaxs.csv")),
+    kcat_prediction_quirks = Dict(),
     allowed_flux_error = 0.4,
     default_expectable_kcat = 300, # used as a default for missing data
-    base_fluxes_csv = "results/intracellular_fluxes/sampled_directional_fluxes.csv",
+    base_fluxes_csv = "data/intracellular_fluxes/ecoli/ecoli_fluxes.csv",
     base_fluxes_iterations = 1000,
     minimal_model_cycle_checks = Dict(
-        "FBP and PFK" => ["16109", "11064"],
-        "PYK and PPS" => ["18157", "11364"],
-        "PPC and PPCK" => ["28370", "18617"],
+        "FBP and PFK" => ["FBP", "PFK"],
+        "PYK and PPS" => ["PYK", "PPS"],
+        "PPC and PPCK" => ["PPC", "PPCK"],
     ),
-    missing_protein_quirks = Dict(
-        "27758" => "PN96_RS21250", # glycine:NAD+ 2-oxidoreductase
-    ),
-    reaction_13c_mfa_quirks = Dict(
-        "15841" => "38215", # ZWF
-        "10116" => "33023", # GND
-        "18253" => "12653", # ME
-    ),
+    missing_protein_quirks = Dict(),
+    reaction_13c_mfa_quirks = Dict(),
     isozyme_mass_fraction_threshold = 1e-6,
     replicate_variability = 0.1, # how much wiggle room to give initial kapp guesses
-    ignore_flux_measurements = ["10508",], # TKT is lumped in MFA estimates
+    ignore_flux_measurements = ["",],
 )
