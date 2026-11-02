@@ -13,6 +13,7 @@ is_transporter_name(model, rid) = startswith(rid, "EX_") || model.reactions[rid]
 A huge configuration object for the whole reconstruction and analysis for V. natriegens.
 """
 vnat_config = (
+    model_name = "vnat",
     conditions = vn_all_conditions,
     n_variants = 100,
     default_carbon_source = "EX_15903",
@@ -69,6 +70,7 @@ vnat_config = (
     model_path = "parameter_estimation/models/vnat",
     omics_path = "parameter_estimation/omics/vnat",
     diff_model_path = "parameter_estimation/differentiable_models/vnat",
+    results_path_base = "results_descent/vnat",
     gene_product_molar_masses = Dict(
         CSV.File(
             "data/proteomics/vnat/vnat_molar_masses.csv",
@@ -137,30 +139,31 @@ vnat_config = (
     prot_mass_fraction = 0.458, # g/gDW
     metabolic_proteome_fraction = 0.3, # gprot/gprottotal
     flux_tol = 1e-3,
+    unit_correction = 3600 * 1e-6,
 )
 
 ecoli_conditions = [
-    "pgi1"
-    "pgi2"
-    "pgi3"
-    "pgi4"
-    "pgi5"
-    "pgi6"
-    "pgi7"
-    "pgi8"
-    "WT1"
-    "WT2"
-    "sdh1"
-    "sdh2"
-    "sdh3"
-    "tpi1"
-    "tpi2"
-    "tpi3"
-    "tpi4"
-    "pts1"
-    "pts2"
-    "pts3"
-    "pts4"
+    # "pgi1"
+    # "pgi2"
+    # "pgi3"
+    # "pgi4"
+    # "pgi5"
+    # "pgi6"
+    # "pgi7"
+    # "pgi8"
+    # "WT1"
+    # "WT2"
+    # "sdh1"
+    # "sdh2"
+    # "sdh3"
+    # "tpi1"
+    # "tpi2"
+    # "tpi3"
+    # "tpi4"
+    # "pts1"
+    # "pts2"
+    # "pts3"
+    # "pts4"
     "Acetate"
     "Fructose"
     "Galactose"
@@ -176,6 +179,7 @@ coli, based on Heckman et al. 2020 (MG1655), as well as Gerosa et al. 2015 and
 Schmidt et al. 2016 (BW25113).
 """
 ecoli_config = (
+    model_name = "ecoli",
     conditions = ecoli_conditions,
     n_variants = 1, # no Bayesian posteriors available
     default_carbon_source = "EX_glc__D_e",
@@ -194,8 +198,34 @@ ecoli_config = (
     quirks_remove_reactions_in_condition = Dict(
         # Acetate uptake does not happen through this pathway, fix it.
         "Acetate" => [
+            "PFK",
+            "PYK",  
             "ACKr",
-            "PTAr"
+            "PTAr",
+        ], # get rid of futile cycles below
+        "Glycerol" => [
+            "PFK",
+            "PPS",
+        ],
+        "Glucose" => [
+            "FBP",
+            "PPS"
+        ],
+        "Fructose" => [
+            "PFK",
+            "PPS"
+        ],
+        "Galactose" => [
+            "FBP",
+            "PPS"
+        ],
+        "Pyruvate" => [
+            "PFK",
+            "PYK",
+        ],
+        "Succinate" => [
+            "PFK",
+            "PYK",
         ],
     ),
     quirks_remove_reactions = [
@@ -240,6 +270,7 @@ ecoli_config = (
     reaction_enzymes_always_present = [], 
     model_path = "parameter_estimation/models/ecoli",
     omics_path = "parameter_estimation/omics/ecoli",
+    results_path_base = "results_descent/ecoli",
     diff_model_path = "parameter_estimation/differentiable_models/ecoli",
     gene_product_molar_masses = Dict(
         CSV.File(
@@ -266,4 +297,5 @@ ecoli_config = (
     prot_mass_fraction = 0.55, # g/gDW
     metabolic_proteome_fraction = 0.3, # gprot/gprottotal
     flux_tol = 1e-3,
+    unit_correction = 3600 * 1e-6,
 )

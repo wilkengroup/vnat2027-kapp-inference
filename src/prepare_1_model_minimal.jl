@@ -11,7 +11,7 @@ function prepare_minimal_model(;
 
     # kcats are saved in 1/s; we convert this to protein flux in umol/h (this
     # is to prevent various nasty scaling issues if we did mmol/h)
-    scale_kcat = 3600 * 1e-6
+    scale_kcat = config.unit_correction
 
     # here we load kcat predictions by reaction and convert them to umol/h. The
     # additional scale of `3` is to prevent issues with the base

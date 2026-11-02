@@ -22,22 +22,20 @@ include("src/prepare_1_model_minimal.jl")
 include("src/prepare_2_serialize_omics.jl")
 include("src/prepare_3_differentiable_model.jl")
 
-config = ecoli_config
-condition = "Glucose"
-
-function prep_model(model_name, condition; config)
+function prep_model(condition; config)
     optimizer = Gurobi.Optimizer
     settings = []
 
-    if model_name == "vnat"
-        model = VibrioNatriegens.build_model()
-    elseif model_name == "ecoli"
+    # need to reload a fresh model here, because the models get modified, cannot store it in the config
+    if config.model_name == "ecoli"
         model = EscherichiaColi.build_model(simplify_biomass = true, rename_biomass = true)
+    elseif config.model_name == "vnat"
+        model = VibrioNatriegens.build_model()
     else
-        @error("No such model!")
+        @error("No such model found.")
     end
 
-    @info "starting model prep" model_name condition config.n_variants
+    @info "starting model prep" config.model_name condition config.n_variants
 
     @info "simplifying model base" condition
     simplify_base_model(model; condition, config, optimizer, settings)
@@ -62,10 +60,10 @@ end
 
 function (@main)(ARGS)
     Random.seed!(2026)
-    config = Dict("vnat" => vnat_config, "ecoli" => ecoli_config)
-    for model_name in ["vnat","ecoli"]
-        for condition in config[model_name].conditions
-            prep_model(model_name, condition; config = config[model_name])
+    configs = Dict("vnat" => vnat_config, "ecoli" => ecoli_config)
+    for model_name in ["vnat", "ecoli"]
+        for condition in configs[model_name].conditions
+            prep_model(condition; config = configs[model_name])
         end
     end
 end
