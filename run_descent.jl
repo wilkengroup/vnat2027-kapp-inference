@@ -100,6 +100,7 @@ function cb(
     tstart,
     root_dir;
     save_every = 10,
+    config,
 )
 
     # if it looks like we got stuck on a problem (all should be solved roughly
@@ -262,6 +263,7 @@ function run(; replicate, condition, variant, config)
             tstart,
             save_dir;
             save_every = 10,
+            config,
         ),
     )
 
