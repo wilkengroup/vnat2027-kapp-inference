@@ -5,11 +5,6 @@ Listing of growth conditions used in the analysis
 vn_all_conditions = ["Glucose", "Succinate", "Alanine", "Ribose", "Glutamate", "Acetate"]
 
 """
-A helper function to identify transporter reactions.
-"""
-is_transporter_name(model, rid) = startswith(rid, "EX_") || model.reactions[rid].stoichiometry |> keys |> collect |> x -> last.(split.(x, "_")) |> unique |> length != 1
-
-"""
 A huge configuration object for the whole reconstruction and analysis for V. natriegens.
 """
 vnat_config = (
@@ -24,6 +19,11 @@ vnat_config = (
             )
         ] for condition in vn_all_conditions
     ),
+    metabolic_transporters = [
+        String(r.RID) for r in CSV.File(
+            "data/transporter_simplification/vnat/metabolic_transporters.csv",
+        )
+    ],
     quirks_remove_reactions_in_condition = Dict(
         # Acetate uptake does not happen through this pathway, fix it.
         "Acetate" => [
@@ -143,27 +143,27 @@ vnat_config = (
 )
 
 ecoli_conditions = [
-    # "pgi1"
-    # "pgi2"
-    # "pgi3"
-    # "pgi4"
-    # "pgi5"
-    # "pgi6"
-    # "pgi7"
-    # "pgi8"
-    # "WT1"
-    # "WT2"
-    # "sdh1"
-    # "sdh2"
-    # "sdh3"
-    # "tpi1"
-    # "tpi2"
-    # "tpi3"
-    # "tpi4"
-    # "pts1"
-    # "pts2"
-    # "pts3"
-    # "pts4"
+    "pgi1"
+    "pgi2"
+    "pgi3"
+    "pgi4"
+    "pgi5"
+    "pgi6"
+    "pgi7"
+    "pgi8"
+    "WT1"
+    "WT2"
+    "sdh1"
+    "sdh2"
+    "sdh3"
+    "tpi1"
+    "tpi2"
+    "tpi3"
+    "tpi4"
+    "pts1"
+    "pts2"
+    "pts3"
+    "pts4"
     "Acetate"
     "Fructose"
     "Galactose"

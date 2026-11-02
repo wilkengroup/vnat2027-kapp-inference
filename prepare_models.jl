@@ -17,6 +17,7 @@ import Random
 include("config.jl")
 
 include("src/utils_model_builder.jl")
+
 include("src/prepare_0_simplify_model_base.jl")
 include("src/prepare_1_model_minimal.jl")
 include("src/prepare_2_serialize_omics.jl")
@@ -61,7 +62,8 @@ end
 function (@main)(ARGS)
     Random.seed!(2026)
     configs = Dict("vnat" => vnat_config, "ecoli" => ecoli_config)
-    for model_name in ["vnat", "ecoli"]
+
+    for model_name in ["ecoli"]
         for condition in configs[model_name].conditions
             prep_model(condition; config = configs[model_name])
         end
