@@ -2,7 +2,7 @@
 """
 This simply glues proteomic measurements to the generated model variants
 """
-function prepare_omics_models(; condition, prot_mass_fraction, membrane_fraction, config)
+function prepare_omics_models(; condition, config)
     save_dir = joinpath(config.omics_path, condition)
     mkpath(save_dir)
 
@@ -24,7 +24,7 @@ function prepare_omics_models(; condition, prot_mass_fraction, membrane_fraction
         qprot.MF ./= sum(qprot.MF) # normalize
 
         # the measurements are in nmol/gDW so we convert to mmol
-        @rtransform!(qprot, :nmol_gdw = 1e6 * :MF * prot_mass_fraction / masses[:Protein])
+        @rtransform!(qprot, :nmol_gdw = 1e6 * :MF * config.prot_mass_fraction / masses[:Protein])
 
         # we select only the genes that were retained in the model variant we use
         gids = collect(keys(model.genes))

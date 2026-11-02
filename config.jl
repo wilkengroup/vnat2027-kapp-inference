@@ -136,6 +136,7 @@ vnat_config = (
     membrane_fraction = 0.12, #gprot/gprottotal
     prot_mass_fraction = 0.458, # g/gDW
     metabolic_proteome_fraction = 0.3, # gprot/gprottotal
+    flux_tol = 1e-3,
 )
 
 ecoli_conditions = [
@@ -264,4 +265,5 @@ ecoli_config = (
     membrane_fraction = 0.12, #gprot/gprottotal
     prot_mass_fraction = 0.55, # g/gDW
     metabolic_proteome_fraction = 0.3, # gprot/gprottotal
+    flux_tol = 1e-3,
 )

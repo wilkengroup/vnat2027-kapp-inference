@@ -4,7 +4,6 @@ This generates many (`n_variants`) trial enzyme models.
 """
 function prepare_minimal_model(;
     condition,
-    flux_tol = 1e-3,
     optimizer,
     settings,
     config,
@@ -59,7 +58,7 @@ function prepare_minimal_model(;
         )
 
         fluxes = DataFrame(CSV.File(config.base_fluxes_csv))
-        @rsubset!(fluxes, :Condition == condition, abs(:Flux) >= flux_tol)
+        @rsubset!(fluxes, :Condition == condition, abs(:Flux) >= config.flux_tol)
         
         # Ignore some flux measurements
         for rid in config.ignore_flux_measurements
@@ -139,7 +138,7 @@ function prepare_minimal_model(;
 
         # purge out all inactive reactions
         for (k, v) in sol.fluxes
-            abs(v) < flux_tol || continue
+            abs(v) < config.flux_tol || continue
             rid = string(k)
             delete!(model.reactions, rid)
             delete!(reaction_isozymes, rid)
