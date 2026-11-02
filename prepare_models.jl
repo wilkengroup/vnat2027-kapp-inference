@@ -63,7 +63,7 @@ function (@main)(ARGS)
     Random.seed!(2026)
     configs = Dict("vnat" => vnat_config, "ecoli" => ecoli_config)
 
-    for model_name in ["ecoli"]
+    for model_name in ["vnat", "ecoli"]
         for condition in configs[model_name].conditions
             prep_model(condition; config = configs[model_name])
         end
