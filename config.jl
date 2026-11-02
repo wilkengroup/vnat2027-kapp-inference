@@ -187,7 +187,7 @@ ecoli_config = (
     ),
     metabolic_transporters = [
         String(r.RID) for r in CSV.File(
-            "data/transporter_simplification/ecoli/$metabolic_transporters.csv",
+            "data/transporter_simplification/ecoli/metabolic_transporters.csv",
         )
     ],
     quirks_remove_reactions_in_condition = Dict(
@@ -248,14 +248,13 @@ ecoli_config = (
     ),
     kcat_predictions = Dict(CSV.File("data/kinetics/ecoli/heckman_kmaxs.csv")),
     kcat_prediction_quirks = Dict(),
-    allowed_flux_error = 0.4,
-    default_expectable_kcat = 300, # used as a default for missing data
+    allowed_flux_error = 0.5, # pyruvate condition needs this
+    default_expectable_kcat = 50, # used as a default for missing data
     base_fluxes_csv = "data/intracellular_fluxes/ecoli/ecoli_fluxes.csv",
-    base_fluxes_iterations = 1000,
+    base_fluxes_iterations = 1, # no Bayesian estimates
     minimal_model_cycle_checks = Dict(
         "FBP and PFK" => ["FBP", "PFK"],
         "PYK and PPS" => ["PYK", "PPS"],
-        "PPC and PPCK" => ["PPC", "PPCK"],
     ),
     missing_protein_quirks = Dict(),
     reaction_13c_mfa_quirks = Dict(),

@@ -4,7 +4,6 @@ This generates many (`n_variants`) trial enzyme models.
 """
 function prepare_minimal_model(;
     condition,
-    membrane_fraction,
     flux_tol = 1e-3,
     optimizer,
     settings,
@@ -108,7 +107,7 @@ function prepare_minimal_model(;
             reaction_isozymes,
             gene_product_molar_masses = config.gene_product_molar_masses,
             capacity = Dict(
-                :membrane => (Symbol.(membrane_gids), total_cap * membrane_fraction),
+                :membrane => (Symbol.(membrane_gids), total_cap * config.membrane_fraction),
                 :total => (Symbol.(all_gids), total_cap),
             ),
         )

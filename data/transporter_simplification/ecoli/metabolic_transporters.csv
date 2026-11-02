@@ -5,5 +5,6 @@ NADH16pp,NADH dehydrogenase (ubiquinone-8 & 3 protons) (periplasm)
 NADH17pp,NADH dehydrogenase (menaquinone-8 & 3 protons) (periplasm)
 NADH18pp,NADH dehydrogenase (demethylmenaquinone-8 & 3 protons) (periplasm)
 CYTBO3_4pp,Cytochrome oxidase bo3 (ubiquinol-8: 4 protons) (periplasm)
+CYTBDpp,Cytochrome oxidase bd (ubiquinol-8: 2 protons) (periplasm)
 MPTG,Murein polymerizing transglycosylase
 THD2pp,NAD(P) transhydrogenase (periplasm)

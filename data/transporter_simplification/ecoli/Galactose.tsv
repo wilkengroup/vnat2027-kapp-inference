@@ -7,7 +7,6 @@ EX_nh4_e,Ammonia exchange
 EX_o2_e,Oxygen exchange
 EX_pi_e,Phosphate exchange
 EX_gal_e,Galactose exchange
-ATPS4rpp,ATP synthase (four protons for one ATP) (periplasm)
 CO2tex,CO2 transport via diffusion (extracellular to periplasm)
 CO2tpp,CO2 transporter via diffusion (periplasm)
 DALAt2pp,D-alanine transport in via proton symport (periplasm)
