@@ -61,12 +61,12 @@ function prepare_minimal_model(;
 
         fluxes = DataFrame(CSV.File(config.base_fluxes_csv))
         @rsubset!(fluxes, :Condition == condition, abs(:Flux) >= flux_tol)
-        
+
         # Ignore some flux measurements
         for rid in config.ignore_flux_measurements
             @rsubset!(fluxes, :RID != rid)
         end
-        
+
         # pick the i-th iteration from the somewhat holey numbering in the
         # table
         flux_iters = unique(sort(fluxes.Iteration))[kiter]

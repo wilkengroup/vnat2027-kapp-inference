@@ -144,6 +144,5 @@ global_config = (
     ),
     isozyme_mass_fraction_threshold = 1e-6,
     replicate_variability = 0.1, # how much wiggle room to give initial kapp guesses
-    ignore_flux_measurements = ["10508",], # TKT is lumped in MFA estimates
+    ignore_flux_measurements = ["10508"], # TKT is lumped in MFA estimates
 )
-
