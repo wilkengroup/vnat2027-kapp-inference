@@ -48,12 +48,7 @@ function prep_model(condition; config)
     prepare_omics_models(; condition, config)
 
     @info "preparing differentiable models" condition
-    prepare_diff_models(;
-        condition,
-        config,
-        optimizer,
-        settings,
-    )
+    prepare_diff_models(; condition, config, optimizer, settings)
 
     @info "done" condition
     nothing

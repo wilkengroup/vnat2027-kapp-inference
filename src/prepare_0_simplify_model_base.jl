@@ -19,7 +19,8 @@ function simplify_base_model(model; condition, config, optimizer, settings)
     # for transporters, quantitative proteome not good enough yet.
     for rid in keys(model.reactions)
         if is_transporter_name(model, rid)
-            if rid in config.transporters_to_keep[condition] || rid in config.metabolic_transporters 
+            if rid in config.transporters_to_keep[condition] ||
+               rid in config.metabolic_transporters
                 if !(rid in config.metabolic_transporters) # keep the GRRs of metabolic transporters
                     model.reactions[rid].gene_association = nothing
                 end
@@ -97,7 +98,8 @@ function simplify_base_model(model; condition, config, optimizer, settings)
     carbon_source_rid = config.carbon_sources[condition]
     model.reactions[carbon_source_rid].lower_bound = config.test_carbon_source_lb
     sol = flux_balance_analysis(model; optimizer, settings)
-    isnothing(sol) && error(Exception("Producing a simplified model for $condition has failed."))
+    isnothing(sol) &&
+        error(Exception("Producing a simplified model for $condition has failed."))
     @info "$condition solves with objective: $(sol.objective)"
     model.reactions[carbon_source_rid].lower_bound = 0.0
 

@@ -14,15 +14,13 @@ vnat_config = (
     default_carbon_source = "EX_15903",
     transporters_to_keep = Dict(
         condition => [
-            String(r.RID) for r in CSV.File(
-                "data/transporter_simplification/vnat/$condition.tsv",
-            )
+            String(r.RID) for
+            r in CSV.File("data/transporter_simplification/vnat/$condition.tsv")
         ] for condition in vn_all_conditions
     ),
     metabolic_transporters = [
-        String(r.RID) for r in CSV.File(
-            "data/transporter_simplification/vnat/metabolic_transporters.csv",
-        )
+        String(r.RID) for
+        r in CSV.File("data/transporter_simplification/vnat/metabolic_transporters.csv")
     ],
     quirks_remove_reactions_in_condition = Dict(
         # Acetate uptake does not happen through this pathway, fix it.
@@ -134,7 +132,7 @@ vnat_config = (
     ),
     isozyme_mass_fraction_threshold = 1e-6,
     replicate_variability = 0.1, # how much wiggle room to give initial kapp guesses
-    ignore_flux_measurements = ["10508",], # TKT is lumped in MFA estimate
+    ignore_flux_measurements = ["10508"], # TKT is lumped in MFA estimate
     membrane_fraction = 0.12, #gprot/gprottotal
     prot_mass_fraction = 0.458, # g/gDW
     metabolic_proteome_fraction = 0.3, # gprot/gprottotal
@@ -170,7 +168,7 @@ ecoli_conditions = [
     "Glucose"
     "Glycerol"
     "Pyruvate"
-    "Succinate" 
+    "Succinate"
 ]
 
 """
@@ -185,48 +183,23 @@ ecoli_config = (
     default_carbon_source = "EX_glc__D_e",
     transporters_to_keep = Dict(
         condition => [
-            String(r.RID) for r in CSV.File(
-                "data/transporter_simplification/ecoli/$condition.tsv",
-            )
+            String(r.RID) for
+            r in CSV.File("data/transporter_simplification/ecoli/$condition.tsv")
         ] for condition in ecoli_conditions
     ),
     metabolic_transporters = [
-        String(r.RID) for r in CSV.File(
-            "data/transporter_simplification/ecoli/metabolic_transporters.csv",
-        )
+        String(r.RID) for r in
+        CSV.File("data/transporter_simplification/ecoli/metabolic_transporters.csv")
     ],
     quirks_remove_reactions_in_condition = Dict(
         # Acetate uptake does not happen through this pathway, fix it.
-        "Acetate" => [
-            "PFK",
-            "PYK",  
-            "ACKr",
-            "PTAr",
-        ], # get rid of futile cycles below
-        "Glycerol" => [
-            "PFK",
-            "PPS",
-        ],
-        "Glucose" => [
-            "FBP",
-            "PPS"
-        ],
-        "Fructose" => [
-            "PFK",
-            "PPS"
-        ],
-        "Galactose" => [
-            "FBP",
-            "PPS"
-        ],
-        "Pyruvate" => [
-            "PFK",
-            "PYK",
-        ],
-        "Succinate" => [
-            "PFK",
-            "PYK",
-        ],
+        "Acetate" => ["PFK", "PYK", "ACKr", "PTAr"], # get rid of futile cycles below
+        "Glycerol" => ["PFK", "PPS"],
+        "Glucose" => ["FBP", "PPS"],
+        "Fructose" => ["PFK", "PPS"],
+        "Galactose" => ["FBP", "PPS"],
+        "Pyruvate" => ["PFK", "PYK"],
+        "Succinate" => ["PFK", "PYK"],
     ),
     quirks_remove_reactions = [
         # Some reactions that we know to be inactive in the environment
@@ -261,22 +234,19 @@ ecoli_config = (
         "Glucose" => "EX_glc__D_e",
         "Glycerol" => "EX_glyc_e",
         "Pyruvate" => "EX_pyr_e",
-        "Succinate" => "EX_succ_e", 
+        "Succinate" => "EX_succ_e",
     ),
     # TODO this is more of actual data than a config.
     condition_measured_atpm = Dict(rid => 6.86 for rid in ecoli_conditions),
     quantitative_proteomics_csv = "data/proteomics/ecoli/ecoli_quantitative_proteome.csv",
     reaction_enzyme_presence_threshold = 0.25, # some reactions don't have decent coverage, we ignore those
-    reaction_enzymes_always_present = [], 
+    reaction_enzymes_always_present = [],
     model_path = "parameter_estimation/models/ecoli",
     omics_path = "parameter_estimation/omics/ecoli",
     results_path_base = "results_descent/ecoli",
     diff_model_path = "parameter_estimation/differentiable_models/ecoli",
     gene_product_molar_masses = Dict(
-        CSV.File(
-            "data/proteomics/ecoli/ecoli_molar_masses.csv",
-            types = [String, Float64],
-        ),
+        CSV.File("data/proteomics/ecoli/ecoli_molar_masses.csv", types = [String, Float64]),
     ),
     kcat_predictions = Dict(CSV.File("data/kinetics/ecoli/heckman_kmaxs.csv")),
     kcat_prediction_quirks = Dict(),

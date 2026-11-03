@@ -157,9 +157,10 @@ function cb(
     obj = loss_solution.tree.loss_total
     loss_res = Dict(
         string(id) => v for
-        (id, v) in loss_solution.tree if startswith(string(id), "loss_",)
+        (id, v) in loss_solution.tree if startswith(string(id), "loss_")
     )
-    loss_res["max_growth_rate"] = isnothing(growth_solution) ? 0.0 : growth_solution.tree.objective
+    loss_res["max_growth_rate"] =
+        isnothing(growth_solution) ? 0.0 : growth_solution.tree.objective
     # ... and the least-loss fluxes and protein material amounts
     flux_res = Dict(string(k) => v for (k, v) in loss_solution.tree.fluxes)
     prot_res = Dict(string(k) => v for (k, v) in loss_solution.tree.gene_product_amounts)
@@ -185,7 +186,12 @@ function cb(
             write(
                 io,
                 join(
-                    (iter, string(p), st.g_x[i], parameter_values[p] / config.unit_correction),
+                    (
+                        iter,
+                        string(p),
+                        st.g_x[i],
+                        parameter_values[p] / config.unit_correction,
+                    ),
                     "\t",
                 ),
                 "\n",
@@ -198,7 +204,8 @@ function cb(
     # terminate if the optimization progress visibly halts
     push!(loss_state, obj)
     if length(loss_state) > 3
-        if abs(loss_state[end] - loss_state[end-1]) <= termination_tolerance && abs(loss_state[end-1] - loss_state[end-2]) <= termination_tolerance
+        if abs(loss_state[end] - loss_state[end-1]) <= termination_tolerance &&
+           abs(loss_state[end-1] - loss_state[end-2]) <= termination_tolerance
             @warn "Stalled optimization"
             return true
         end
@@ -232,7 +239,13 @@ function run(; replicate, condition, variant, config)
     mkpath(save_dir)
 
     # initialize the values for optimization
-    pvs = [log(parameter_values[p] * (config.replicate_variability * rand() - config.replicate_variability/2 + 1))  for p in parameters] # each replicate varies the initial guess by a factor of 2
+    pvs = [
+        log(
+            parameter_values[p] * (
+                config.replicate_variability * rand() - config.replicate_variability/2 + 1
+            ),
+        ) for p in parameters
+    ] # each replicate varies the initial guess by a factor of 2
     iterstate = [0]
     loss_state = Float64[]
     tstart = now()
@@ -285,12 +298,7 @@ end
 """
 Convenience array starter for `run`.
 """
-function run_many(;
-    config,
-    conditions,
-    replicates = 1:1,
-    variants = 1:1,
-)
+function run_many(; config, conditions, replicates = 1:1, variants = 1:1)
     for replicate in replicates
         for condition in conditions
             for variant in variants

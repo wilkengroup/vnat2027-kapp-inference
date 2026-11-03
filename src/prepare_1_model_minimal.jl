@@ -2,12 +2,7 @@
 """
 This generates many (`n_variants`) trial enzyme models.
 """
-function prepare_minimal_model(;
-    condition,
-    optimizer,
-    settings,
-    config,
-)
+function prepare_minimal_model(; condition, optimizer, settings, config)
 
     # kcats are saved in 1/s; we convert this to protein flux in umol/h (this
     # is to prevent various nasty scaling issues if we did mmol/h)
@@ -59,12 +54,12 @@ function prepare_minimal_model(;
 
         fluxes = DataFrame(CSV.File(config.base_fluxes_csv))
         @rsubset!(fluxes, :Condition == condition, abs(:Flux) >= config.flux_tol)
-        
+
         # Ignore some flux measurements
         for rid in config.ignore_flux_measurements
             @rsubset!(fluxes, :RID != rid)
         end
-        
+
         # pick the i-th iteration from the somewhat holey numbering in the
         # table
         flux_iters = unique(sort(fluxes.Iteration))[kiter]
@@ -91,7 +86,8 @@ function prepare_minimal_model(;
             rid in A.reactions(model) if !isnothing(model.reactions[rid].gene_association)
         )
 
-        reaction_isozymes = Dict(k => Dict(kk => vx(vv, k) for (kk, vv) in v) for (k, v) in rid_grrs)
+        reaction_isozymes =
+            Dict(k => Dict(kk => vx(vv, k) for (kk, vv) in v) for (k, v) in rid_grrs)
 
         membrane_gids = get_membrane_genes(model)
         all_gids = collect(keys(model.genes))
@@ -106,7 +102,8 @@ function prepare_minimal_model(;
             reaction_isozymes,
             gene_product_molar_masses = config.gene_product_molar_masses,
             capacity = Dict(
-                :membrane => (Symbol.(membrane_gids), total_cap * config.membrane_fraction),
+                :membrane =>
+                    (Symbol.(membrane_gids), total_cap * config.membrane_fraction),
                 :total => (Symbol.(all_gids), total_cap),
             ),
         )
