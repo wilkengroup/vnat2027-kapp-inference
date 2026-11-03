@@ -47,9 +47,7 @@ function prepare_minimal_model(; condition, optimizer, settings, config)
         kiter += 1
 
         kiter > config.base_fluxes_iterations && error(
-            Exception(
-                "Iteration limit hit, could not prepare sufficient minimal models ($k/$(config.n_variants)",
-            ),
+            "Iteration limit hit, could not prepare sufficient minimal models ($k/$(config.n_variants)",
         )
 
         fluxes = DataFrame(CSV.File(config.base_fluxes_csv))

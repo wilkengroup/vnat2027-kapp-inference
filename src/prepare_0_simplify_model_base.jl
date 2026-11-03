@@ -98,8 +98,7 @@ function simplify_base_model(model; condition, config, optimizer, settings)
     carbon_source_rid = config.carbon_sources[condition]
     model.reactions[carbon_source_rid].lower_bound = config.test_carbon_source_lb
     sol = flux_balance_analysis(model; optimizer, settings)
-    isnothing(sol) &&
-        error(Exception("Producing a simplified model for $condition has failed."))
+    isnothing(sol) && error("Producing a simplified model for $condition has failed.")
     @info "$condition solves with objective: $(sol.objective)"
     model.reactions[carbon_source_rid].lower_bound = 0.0
 
