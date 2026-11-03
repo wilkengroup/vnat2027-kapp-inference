@@ -59,10 +59,6 @@ available_configs = Dict("vnat" => vnat_config, "ecoli" => ecoli_config)
 function prepare_model_condition(model_name, condition)
     Random.seed!(2026)
     config = available_configs[model_name]
-    if (model_name, condition)==("vnat", "Acetate")
-        # we don't have enough working variants for acetate
-        config=(config..., n_variants = 667)
-    end
     prep_model(model_name, condition; config)
 end
 
