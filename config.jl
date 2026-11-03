@@ -8,7 +8,6 @@ vn_all_conditions = ["Glucose", "Succinate", "Alanine", "Ribose", "Glutamate", "
 A huge configuration object for the whole reconstruction and analysis for V. natriegens.
 """
 vnat_config = (
-    model_name = "vnat",
     conditions = vn_all_conditions,
     n_variants = 100,
     default_carbon_source = "EX_15903",
@@ -177,7 +176,6 @@ coli, based on Heckman et al. 2020 (MG1655), as well as Gerosa et al. 2015 and
 Schmidt et al. 2016 (BW25113).
 """
 ecoli_config = (
-    model_name = "ecoli",
     conditions = ecoli_conditions,
     n_variants = 1, # no Bayesian posteriors available
     default_carbon_source = "EX_glc__D_e",
