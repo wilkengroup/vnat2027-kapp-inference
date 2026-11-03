@@ -6,7 +6,7 @@ import NLSolversBase
 
 using Serialization
 using COBREXA, JuMP
-using Gurobi
+using Gurobi, Mosek, MosekTools
 using DifferentiableMetabolism, ConstraintTrees
 using LinearAlgebra
 using VibrioNatriegens, EscherichiaColi
@@ -30,7 +30,19 @@ const termination_tolerance = 1e-8
 gurobi_config = Gurobi.Env(
     Dict{String,Any}("NumericFocus" => 3, "OutputFlag" => 0, "ThreadLimit" => num_threads),
 )
-optimizer = () -> Gurobi.Optimizer(gurobi_config)
+
+mosek_config = Dict{String, Any}(
+    "MSK_DPAR_INTPNT_QO_TOL_PFEAS" => 1e-8,
+    "MSK_DPAR_INTPNT_QO_TOL_DFEAS" => 1e-8,
+    "MSK_IPAR_LOG" => 0,
+    "MSK_IPAR_NUM_THREADS" => num_threads,
+)
+
+optimizer = () -> optimizer_with_attributes(
+    Mosek.Optimizer,
+    mosek_config...
+)
+# optimizer = () -> Gurobi.Optimizer(gurobi_config)
 
 """
 This optimizes and differentiates the given model at the optimum, for the
