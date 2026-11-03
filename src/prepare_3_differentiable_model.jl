@@ -16,16 +16,7 @@ end
 Take a minimal model with omics information and prepare all material for
 differentiating it.
 """
-function prepare_diff_model(
-    variant;
-    condition,
-    prot_mass_fraction,
-    membrane_fraction,
-    config,
-    optimizer,
-    settings,
-    save_dir,
-)
+function prepare_diff_model(variant; condition, config, optimizer, settings, save_dir)
 
     # load the model variant and the associated proteome measurement
     model = deserialize(joinpath(config.model_path, condition, "model_$variant.js"))
@@ -41,7 +32,7 @@ function prepare_diff_model(
     # compute the total capacity in ug/gDW
     # NB: this will overestimate total if small proteins are ignored
     total_proteome_in_model = sum(get(massfd, Symbol(gid), 0) for gid in keys(model.genes))
-    total_capacity = prot_mass_fraction * total_proteome_in_model * 1e6
+    total_capacity = config.prot_mass_fraction * total_proteome_in_model * 1e6
 
     # load condition-specific data
     cond_fluxes_dict =
@@ -200,7 +191,7 @@ function prepare_diff_model(
             :total => (Symbol.(A.genes(model)), C.Between(0.0, total_capacity)),
             :membrane => (
                 Symbol.(membrane_gids),
-                C.Between(0.0, membrane_fraction * total_capacity),
+                C.Between(0.0, config.membrane_fraction * total_capacity),
             ),
         ),
     )

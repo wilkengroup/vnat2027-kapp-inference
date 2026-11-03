@@ -1,4 +1,14 @@
 
+"""
+A helper function to identify transporter reactions.
+"""
+function is_transporter_name(model, rid)
+    startswith(rid, "EX_") && return true
+    mids = model.reactions[rid].stoichiometry |> keys |> collect
+    any(occursin("_", string(x)) for x in mids) || return false
+
+    unique(x -> last.(split.(x, "_")), mids) |> length != 1
+end
 
 """
 Find genes that visibly occur on membranes (their associated reactions look

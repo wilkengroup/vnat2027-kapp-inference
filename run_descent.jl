@@ -9,12 +9,12 @@ using COBREXA, JuMP
 using Gurobi
 using DifferentiableMetabolism, ConstraintTrees
 using LinearAlgebra
-using VibrioNatriegens
+using VibrioNatriegens, EscherichiaColi
 using Optim, LineSearches
 using DataFrames, DataFramesMeta, CSV
 using Dates
 
-# we usually parallelize all of this externaly, so thread limit is 1 to avoid
+# we usually parallelize all of this externally, so thread limit is 1 to avoid
 # thrashing over individual threads
 #
 # (makes sense to increase this for local testing)
@@ -25,7 +25,6 @@ BLAS.set_num_threads(num_threads)
 include("config.jl")
 
 const timeout_minutes = 20.0 # 20 minutes per problem seems sensible
-const unit_correction = (3600 * 1e-6)
 const termination_tolerance = 1e-8
 
 gurobi_config = Gurobi.Env(
@@ -101,6 +100,7 @@ function cb(
     tstart,
     root_dir;
     save_every = 10,
+    config,
 )
 
     # if it looks like we got stuck on a problem (all should be solved roughly
@@ -186,7 +186,12 @@ function cb(
             write(
                 io,
                 join(
-                    (iter, string(p), st.g_x[i], parameter_values[p] / unit_correction),
+                    (
+                        iter,
+                        string(p),
+                        st.g_x[i],
+                        parameter_values[p] / config.unit_correction,
+                    ),
                     "\t",
                 ),
                 "\n",
@@ -217,7 +222,7 @@ function run(; replicate, condition, variant, config)
 
     @info "Run start!" num_threads replicate condition variant
 
-    kapp_lb = 0.1 # 1/s
+    kapp_lb = 0.05 # 1/s
     kapp_ub = 1e7 # 1/s
 
     # load the differentiable models
@@ -230,7 +235,7 @@ function run(; replicate, condition, variant, config)
     (_, _, _, parameters, _, _, _) = enz_kkt
 
     # make space for the outputs
-    save_dir = joinpath("results_descent", string(replicate), "$condition-$variant")
+    save_dir = joinpath(config.results_path_base, string(replicate), "$condition-$variant")
     mkpath(save_dir)
 
     # initialize the values for optimization
@@ -244,8 +249,8 @@ function run(; replicate, condition, variant, config)
     iterstate = [0]
     loss_state = Float64[]
     tstart = now()
-    lower_bounds = fill(log(kapp_lb * unit_correction), length(pvs))
-    upper_bounds = fill(log(kapp_ub * unit_correction), length(pvs))
+    lower_bounds = fill(log(kapp_lb * config.unit_correction), length(pvs))
+    upper_bounds = fill(log(kapp_ub * config.unit_correction), length(pvs))
 
     # set up the optimization pipeline
     loss_optimizer = LBFGS(;
@@ -271,6 +276,7 @@ function run(; replicate, condition, variant, config)
             tstart,
             save_dir;
             save_every = 10,
+            config,
         ),
     )
 
@@ -292,12 +298,7 @@ end
 """
 Convenience array starter for `run`.
 """
-function run_many(;
-    replicates = 1:10,
-    config = global_config,
-    variants = 1:config.n_variants,
-    conditions = config.conditions,
-)
+function run_many(; config, conditions, replicates = 1:1, variants = 1:1)
     for replicate in replicates
         for condition in conditions
             for variant in variants
