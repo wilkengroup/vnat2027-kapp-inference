@@ -15,6 +15,6 @@ cat > prep-$cond.sbatch << EOBATCH
 #SBATCH --mem-per-cpu 8G
 #SBATCH -t 300
 
-julia --project=. -e 'source("prepare_models.jl"); prepare_model_condition("vnat", "$cond");'
+julia --project=. -e 'include("prepare_models.jl"); prepare_model_condition("vnat", "$cond");'
 EOBATCH
 done
