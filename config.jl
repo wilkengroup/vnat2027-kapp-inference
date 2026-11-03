@@ -2,14 +2,14 @@
 """
 Listing of growth conditions used in the analysis
 """
-vn_all_conditions = ["Glucose", "Succinate", "Alanine", "Ribose", "Glutamate", "Acetate"]
+vn_all_conditions = ["Glucose",] # "Succinate", "Alanine", "Ribose", "Glutamate", "Acetate"]
 
 """
 A huge configuration object for the whole reconstruction and analysis for V. natriegens.
 """
 vnat_config = (
     conditions = vn_all_conditions,
-    n_variants = 1000,
+    n_variants = 10,
     default_carbon_source = "EX_15903",
     transporters_to_keep = Dict(
         condition => [

@@ -6,7 +6,7 @@ import NLSolversBase
 
 using Serialization
 using COBREXA, JuMP
-using Gurobi, Mosek, MosekTools
+using Gurobi, Mosek, MosekTools, CliqueTrees
 using DifferentiableMetabolism, ConstraintTrees
 using LinearAlgebra
 using VibrioNatriegens, EscherichiaColi
@@ -31,17 +31,15 @@ gurobi_config = Gurobi.Env(
     Dict{String,Any}("NumericFocus" => 3, "OutputFlag" => 0, "ThreadLimit" => num_threads),
 )
 
-mosek_config = Dict{String, Any}(
-    "MSK_DPAR_INTPNT_QO_TOL_PFEAS" => 1e-8,
-    "MSK_DPAR_INTPNT_QO_TOL_DFEAS" => 1e-8,
-    "MSK_IPAR_LOG" => 0,
-    "MSK_IPAR_NUM_THREADS" => num_threads,
-)
+optimizer = () -> begin
+    model = Mosek.Optimizer()
 
-optimizer = () -> optimizer_with_attributes(
-    Mosek.Optimizer,
-    mosek_config...
-)
+    MOI.set(model, MOI.RawOptimizerAttribute("MSK_IPAR_LOG"), 0)
+    MOI.set(model, MOI.RawOptimizerAttribute("MSK_IPAR_NUM_THREADS"), num_threads)
+    MOI.set(model, MOI.RawOptimizerAttribute("MSK_DPAR_INTPNT_TOL_PATH"), 1e-7) # numeric stability (increase to 1e-6 if problems occur)
+
+    return model
+end
 # optimizer = () -> Gurobi.Optimizer(gurobi_config)
 
 """
@@ -293,7 +291,7 @@ function run(; replicate, condition, variant, config)
     )
 
     # run it
-    return optimize(
+    return Optim.optimize(
         NLSolversBase.only_fg!(
             (F, G, x) -> fg!(F, G, x, enz_kkt, enz, optimizer, parameters),
         ),
