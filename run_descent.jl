@@ -6,7 +6,7 @@ import NLSolversBase
 
 using Serialization
 using COBREXA, JuMP
-using Gurobi, Mosek, MosekTools, CliqueTrees
+using Mosek, MosekTools, CliqueTrees
 using DifferentiableMetabolism, ConstraintTrees
 using LinearAlgebra
 using VibrioNatriegens, EscherichiaColi
@@ -27,10 +27,6 @@ include("config.jl")
 const timeout_minutes = 15.0 # 10 minutes per problem seems sensible
 const termination_tolerance = 1e-8
 
-gurobi_config = Gurobi.Env(
-    Dict{String,Any}("NumericFocus" => 3, "OutputFlag" => 0, "ThreadLimit" => num_threads),
-)
-
 optimizer = () -> begin
     model = Mosek.Optimizer()
 
@@ -40,7 +36,6 @@ optimizer = () -> begin
 
     return model
 end
-# optimizer = () -> Gurobi.Optimizer(gurobi_config)
 
 """
 This optimizes and differentiates the given model at the optimum, for the
