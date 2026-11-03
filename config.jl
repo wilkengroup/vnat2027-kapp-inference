@@ -137,6 +137,7 @@ vnat_config = (
     metabolic_proteome_fraction = 0.3, # gprot/gprottotal
     flux_tol = 1e-3,
     unit_correction = 3600 * 1e-6,
+    max_model_init_attempts = 50,
 )
 
 ecoli_conditions = [
@@ -266,4 +267,5 @@ ecoli_config = (
     metabolic_proteome_fraction = 0.3, # gprot/gprottotal
     flux_tol = 1e-3,
     unit_correction = 3600 * 1e-6,
+    max_model_init_attempts = 50,
 )

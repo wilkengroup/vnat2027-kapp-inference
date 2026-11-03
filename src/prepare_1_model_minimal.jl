@@ -42,7 +42,6 @@ function prepare_minimal_model(; condition, optimizer, settings, config)
     # try to generate n_variants of models
     k = 0
     kiter = 0
-    success = false
     while k < config.n_variants
         kiter += 1
 
@@ -74,115 +73,122 @@ function prepare_minimal_model(; condition, optimizer, settings, config)
             delete!(fd, rid)
         end
 
-        # load model, feed it with the desired carbon source
-        model = deserialize(joinpath(save_dir, "simplified.js"))
-        model.reactions[config.carbon_sources[condition]].lower_bound = -1000.0
+        initializing_model_attempts = 0
+        while initializing_model_attempts <= config.max_model_init_attempts # try at most this many times to get random initial conditions
+            initializing_model_attempts += 1
+            
+            # load model, feed it with the desired carbon source
+            model = deserialize(joinpath(save_dir, "simplified.js"))
+            model.reactions[config.carbon_sources[condition]].lower_bound = -1000.0
 
-        # assemble various stuff
-        rid_grrs = Dict(
-            rid => model.reactions[rid].gene_association for
-            rid in A.reactions(model) if !isnothing(model.reactions[rid].gene_association)
-        )
+            # assemble various stuff
+            rid_grrs = Dict(
+                rid => model.reactions[rid].gene_association for
+                rid in A.reactions(model) if !isnothing(model.reactions[rid].gene_association)
+            )
 
-        reaction_isozymes =
-            Dict(k => Dict(kk => vx(vv, k) for (kk, vv) in v) for (k, v) in rid_grrs)
+            reaction_isozymes = Dict(k => Dict(kk => vx(vv, k) for (kk, vv) in v) for (k, v) in rid_grrs)
 
-        membrane_gids = get_membrane_genes(model)
-        all_gids = collect(keys(model.genes))
-        # total capacity is:
-        # g/gprot * gprot/gDW * un-scaling
-        # (the scaling needs to be synced with scale_kcat!)
-        total_cap = config.metabolic_proteome_fraction * config.prot_mass_fraction * 1e6
+            membrane_gids = get_membrane_genes(model)
+            all_gids = collect(keys(model.genes))
+            # total capacity is:
+            # g/gprot * gprot/gDW * un-scaling
+            # (the scaling needs to be synced with scale_kcat!)
+            total_cap = config.metabolic_proteome_fraction * config.prot_mass_fraction * 1e6
 
-        # make a CT of the model
-        ct = enzyme_constrained_flux_balance_constraints(
-            model;
-            reaction_isozymes,
-            gene_product_molar_masses = config.gene_product_molar_masses,
-            capacity = Dict(
-                :membrane =>
-                    (Symbol.(membrane_gids), total_cap * config.membrane_fraction),
-                :total => (Symbol.(all_gids), total_cap),
-            ),
-        )
+            # make a CT of the model
+            ct = enzyme_constrained_flux_balance_constraints(
+                model;
+                reaction_isozymes,
+                gene_product_molar_masses = config.gene_product_molar_masses,
+                capacity = Dict(
+                    :membrane =>
+                        (Symbol.(membrane_gids), total_cap * config.membrane_fraction),
+                    :total => (Symbol.(all_gids), total_cap),
+                ),
+            )
 
-        # add constraints that make sure that the reactions are within the
-        # allowed flux error from the measurements
-        #
-        # (bnd can be negative so we need the minmax treatment)
-        for (rid, bnd) in fd
-            interval = bnd .* [1-config.allowed_flux_error, 1+config.allowed_flux_error]
-            ct.fluxes[Symbol(rid)].bound = C.Between(min(interval...), max(interval...))
-        end
-
-        # get a preliminary solution
-        sol = X.optimized_values(
-            ct;
-            optimizer,
-            settings,
-            objective = ct.objective.value,
-            sense = X.Maximal,
-        )
-
-        # if it doesn't solve or the solution doesn't grow too much, try another model
-        if isnothing(sol)
-            @warn "Model didn't solve" kiter
-            continue
-        end
-        if sol.objective <= 0.1
-            @warn "Model solved but objective was bad" kiter sol.objective
-            continue
-        end
-
-        # purge out all inactive reactions
-        for (k, v) in sol.fluxes
-            abs(v) < config.flux_tol || continue
-            rid = string(k)
-            delete!(model.reactions, rid)
-            delete!(reaction_isozymes, rid)
-        end
-
-        # sanity test that the usual futile cycles are gone
-        check_ok=true
-        for (check, rids) in config.minimal_model_cycle_checks
-            if all(haskey.(Ref(model.reactions), rids))
-                @warn "Model contains a futile cycle" kiter check rids
-                check_ok=false
+            # add constraints that make sure that the reactions are within the
+            # allowed flux error from the measurements
+            #
+            # (bnd can be negative so we need the minmax treatment)
+            for (rid, bnd) in fd
+                interval = bnd .* [1-config.allowed_flux_error, 1+config.allowed_flux_error]
+                ct.fluxes[Symbol(rid)].bound = C.Between(min(interval...), max(interval...))
             end
-        end
-        check_ok || continue
 
-        # make all model reactions unidirectional
-        for (rid, rxn) in model.reactions
-            flux = sol.fluxes[Symbol(rid)]
-            if !(string(rid) in ["BIOMASS", "ATPM"])
-                if flux < 0
-                    # reverse reaction
-                    model.reactions[rid].lower_bound = -1000
-                    model.reactions[rid].upper_bound = 0
-                else
-                    # forward reaction
-                    model.reactions[rid].lower_bound = 0
-                    model.reactions[rid].upper_bound = 1000
+            # get a preliminary solution
+            sol = X.optimized_values(
+                ct;
+                optimizer,
+                settings,
+                objective = ct.objective.value,
+                sense = X.Maximal,
+            )
+
+            # if it doesn't solve or the solution doesn't grow too much, try another model
+            if isnothing(sol)
+                continue
+            end
+            if sol.objective <= 0.1
+                continue
+            end
+
+            # purge out all inactive reactions
+            for (k, v) in sol.fluxes
+                abs(v) < config.flux_tol || continue
+                rid = string(k)
+                delete!(model.reactions, rid)
+                delete!(reaction_isozymes, rid)
+            end
+
+            # sanity test that the usual futile cycles are gone
+            check_ok=true
+            for (check, rids) in config.minimal_model_cycle_checks
+                if all(haskey.(Ref(model.reactions), rids))
+                    @warn "Model contains a futile cycle" kiter check rids
+                    check_ok=false
                 end
             end
+            check_ok || continue
+
+            # make all model reactions unidirectional
+            for (rid, rxn) in model.reactions
+                flux = sol.fluxes[Symbol(rid)]
+                if !(string(rid) in ["BIOMASS", "ATPM"])
+                    if flux < 0
+                        # reverse reaction
+                        model.reactions[rid].lower_bound = -1000
+                        model.reactions[rid].upper_bound = 0
+                    else
+                        # forward reaction
+                        model.reactions[rid].lower_bound = 0
+                        model.reactions[rid].upper_bound = 1000
+                    end
+                end
+            end
+
+            # remove genes and metabolites
+            remove_orphans!(model)
+
+            # So now we have a `k`-th model, so bump `k` and save it with that id
+            k += 1
+
+            cond_fluxes_dict = Dict(
+                Symbol.(k) .=> v for
+                (k, v) in zip(fluxes.RID, fluxes.Flux) if haskey(model.reactions, k)
+            )
+            cond_fluxes_dict[Symbol("BIOMASS")] = mu
+            serialize(joinpath(omics_save_dir, "fluxes_$k.js"), cond_fluxes_dict)
+
+            serialize(joinpath(save_dir, "model_$k.js"), model)
+            serialize(joinpath(save_dir, "reaction_isozymes_$k.js"), reaction_isozymes)
+            break
         end
 
-        # remove genes and metabolites
-        remove_orphans!(model)
-
-        # So now we have a `k`-th model, so bump `k` and save it with that id
-        k += 1
-
-        cond_fluxes_dict = Dict(
-            Symbol.(k) .=> v for
-            (k, v) in zip(fluxes.RID, fluxes.Flux) if haskey(model.reactions, k)
-        )
-        cond_fluxes_dict[Symbol("BIOMASS")] = mu
-        serialize(joinpath(omics_save_dir, "fluxes_$k.js"), cond_fluxes_dict)
-
-        serialize(joinpath(save_dir, "model_$k.js"), model)
-        serialize(joinpath(save_dir, "reaction_isozymes_$k.js"), reaction_isozymes)
+        if initializing_model_attempts >= config.max_model_init_attempts
+            @warn("Unable to find feasible initial conditions for variant: $kiter")
+        end
     end
 
     @info "Iterations finished" kiter
