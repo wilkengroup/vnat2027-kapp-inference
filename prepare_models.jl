@@ -63,7 +63,7 @@ function prepare_model_condition(model_name, condition)
         # we don't have enough working variants for acetate
         config=(config..., n_variants = 667)
     end
-    prep_model(model_name, condition; config = available_configs[model_name])
+    prep_model(model_name, condition; config)
 end
 
 function (@main)(ARGS)
