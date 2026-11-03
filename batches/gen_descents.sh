@@ -6,7 +6,7 @@ for cond in "Glucose" "Succinate" "Alanine" "Ribose" "Glutamate" "Acetate"
 do
 for vb in `seq 1 5 1000`
 do
-cat > prep-$cond.sbatch << EOBATCH
+cat > desc-$cond-$vb.sbatch << EOBATCH
 #!/bin/bash -l
 
 #SBATCH -J vnat-desc-$cond-$vb
