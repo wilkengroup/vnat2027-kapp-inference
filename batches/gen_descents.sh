@@ -15,9 +15,9 @@ cat > desc-$cond-$vb.sbatch << EOBATCH
 #SBATCH -c 2
 #SBATCH -n 1
 #SBATCH --mem-per-cpu 8G
-#SBATCH -t 120
+#SBATCH -t 40
 
-julia --project=. -e 'include("run_descent.jl"); run_any(config=vnat_config, conditions=["$cond"], variants=$vb:$((vb+4)));'
+julia --project=. -e 'include("run_descent.jl"); run_many(config=vnat_config, conditions=["$cond"], variants=$vb:$((vb+4)));'
 EOBATCH
 done
 done
