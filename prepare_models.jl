@@ -66,9 +66,9 @@ function prepare_model_condition(model_name, condition)
     prep_model(model_name, condition; config)
 end
 
-function (@main)(ARGS)
+function prepare_all()
     for model_name in keys(available_configs)
-        for condition in configs[model_name].conditions
+        for condition in available_configs[model_name].conditions
             prepare_model_condition(model_name, condition)
         end
     end
