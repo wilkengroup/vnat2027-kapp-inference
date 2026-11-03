@@ -24,7 +24,7 @@ BLAS.set_num_threads(num_threads)
 
 include("config.jl")
 
-const timeout_minutes = 15.0 # 10 minutes per problem seems sensible
+const timeout_minutes = 10.0 # 10 minutes per problem seems sensible
 const termination_tolerance = 1e-8
 
 optimizer = () -> begin
