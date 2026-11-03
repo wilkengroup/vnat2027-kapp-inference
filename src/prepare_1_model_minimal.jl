@@ -125,7 +125,10 @@ function prepare_minimal_model(; condition, optimizer, settings, config)
         )
 
         # if it doesn't solve or the solution doesn't grow too much, try another model
-        isnothing(sol) && continue
+        isnothing(sol) && begin
+            @warn "Model didn't solve" kiter sol.objective
+            continue
+        end
         if sol.objective <= 0.1
             @warn "Model solved but objective was bad" kiter sol.objective
             continue
