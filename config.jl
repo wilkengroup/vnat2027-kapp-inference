@@ -249,7 +249,7 @@ ecoli_config = (
     ),
     kcat_predictions = Dict(CSV.File("data/kinetics/ecoli/heckman_kmaxs.csv")),
     kcat_prediction_quirks = Dict(),
-    allowed_flux_error = 0.5, # pyruvate condition needs this
+    allowed_flux_error = 0.8, # pyruvate condition needs this
     default_expectable_kcat = 50, # used as a default for missing data
     base_fluxes_csv = "data/intracellular_fluxes/ecoli/ecoli_fluxes.csv",
     base_fluxes_iterations = 1, # no Bayesian estimates

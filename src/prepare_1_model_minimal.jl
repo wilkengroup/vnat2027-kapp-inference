@@ -113,6 +113,7 @@ function prepare_minimal_model(; condition, optimizer, settings, config)
             #
             # (bnd can be negative so we need the minmax treatment)
             for (rid, bnd) in fd
+                haskey(ct.fluxes, Symbol(rid)) || continue
                 interval = bnd .* [1-config.allowed_flux_error, 1+config.allowed_flux_error]
                 ct.fluxes[Symbol(rid)].bound = C.Between(min(interval...), max(interval...))
             end
