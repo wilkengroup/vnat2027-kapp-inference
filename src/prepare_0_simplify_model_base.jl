@@ -19,8 +19,7 @@ function simplify_base_model(model; condition, config, optimizer, settings)
     # for transporters, quantitative proteome not good enough yet.
     for rid in keys(model.reactions)
         if is_transporter_name(model, rid)
-            if rid in config.transporters_to_keep[condition] ||
-               rid in config.metabolic_transporters
+            if rid in config.transporters_to_keep[condition] || rid in config.metabolic_transporters
                 if !(rid in config.metabolic_transporters) # keep the GRRs of metabolic transporters
                     model.reactions[rid].gene_association = nothing
                 end

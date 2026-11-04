@@ -163,7 +163,7 @@ ecoli_conditions = [
     "pts3"
     "pts4"
     "Acetate"
-    "Fructose"
+    # "Fructose"
     "Glucose"
     "Glycerol"
     "Pyruvate"
@@ -190,8 +190,7 @@ ecoli_config = (
         CSV.File("data/transporter_simplification/ecoli/metabolic_transporters.csv")
     ],
     quirks_remove_reactions_in_condition = Dict(
-        # Acetate uptake does not happen through this pathway, fix it.
-        "Acetate" => ["PFK", "PYK", "ACKr", "PTAr"], # get rid of futile cycles below
+        "Acetate" => ["PFK", "PYK",], # get rid of futile cycles below
         "Glycerol" => ["PFK", "PPS"],
         "Glucose" => ["FBP", "PPS"],
         "Fructose" => ["PFK", "PPS"],
