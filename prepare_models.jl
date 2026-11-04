@@ -29,7 +29,7 @@ function prep_model(model_name, condition; config)
 
     # need to reload a fresh model here, because the models get modified, cannot store it in the config
     if model_name == "ecoli"
-        model = EscherichiaColi.build_model(simplify_biomass = true, rename_biomass = true)
+        model = EscherichiaColi.build_model(simplify = true, rename_biomass = true)
     elseif model_name == "vnat"
         model = VibrioNatriegens.build_model()
     else

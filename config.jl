@@ -143,7 +143,7 @@ vnat_config = (
 ecoli_conditions = [
     "pgi1"
     "pgi2"
-    "pgi3"
+    # "pgi3"
     "pgi4"
     "pgi5"
     "pgi6"
@@ -154,7 +154,7 @@ ecoli_conditions = [
     "sdh1"
     "sdh2"
     "sdh3"
-    "tpi1"
+    # "tpi1"
     "tpi2"
     "tpi3"
     "tpi4"
@@ -164,7 +164,6 @@ ecoli_conditions = [
     "pts4"
     "Acetate"
     "Fructose"
-    "Galactose"
     "Glucose"
     "Glycerol"
     "Pyruvate"
@@ -250,7 +249,7 @@ ecoli_config = (
     kcat_predictions = Dict(CSV.File("data/kinetics/ecoli/heckman_kmaxs.csv")),
     kcat_prediction_quirks = Dict(),
     allowed_flux_error = 0.8, # pyruvate condition needs this
-    default_expectable_kcat = 50, # used as a default for missing data
+    default_expectable_kcat = 200, # used as a default for missing data
     base_fluxes_csv = "data/intracellular_fluxes/ecoli/ecoli_fluxes.csv",
     base_fluxes_iterations = 1, # no Bayesian estimates
     minimal_model_cycle_checks = Dict(
@@ -264,7 +263,7 @@ ecoli_config = (
     ignore_flux_measurements = [],
     membrane_fraction = 0.12, #gprot/gprottotal
     prot_mass_fraction = 0.55, # g/gDW
-    metabolic_proteome_fraction = 0.3, # gprot/gprottotal
+    metabolic_proteome_fraction = 0.35, # gprot/gprottotal
     flux_tol = 1e-3,
     unit_correction = 3600 * 1e-6,
     max_model_init_attempts = 50,

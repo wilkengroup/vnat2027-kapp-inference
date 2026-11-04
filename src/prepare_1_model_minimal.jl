@@ -102,8 +102,7 @@ function prepare_minimal_model(; condition, optimizer, settings, config)
                 reaction_isozymes,
                 gene_product_molar_masses = config.gene_product_molar_masses,
                 capacity = Dict(
-                    :membrane =>
-                        (Symbol.(membrane_gids), total_cap * config.membrane_fraction),
+                    :membrane => (Symbol.(membrane_gids), total_cap * config.membrane_fraction),
                     :total => (Symbol.(all_gids), total_cap),
                 ),
             )

@@ -13,3 +13,5 @@ growth_rate_predictions.csv
 
 misc/*
 s*.js
+
+*.tar.gz
