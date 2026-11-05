@@ -35,18 +35,15 @@ function prepare_diff_model(variant; condition, config, optimizer, settings, sav
     total_capacity = config.prot_mass_fraction * total_proteome_in_model * 1e6
 
     # load condition-specific data
-    cond_fluxes_dict =
-        deserialize(joinpath(config.omics_path, condition, "fluxes_$variant.js"))
+    cond_fluxes_dict = deserialize(joinpath(config.omics_path, condition, "fluxes_$variant.js"))
     mu = cond_fluxes_dict[:BIOMASS]
     delete!(cond_fluxes_dict, :BIOMASS)
 
     # get the number of available flux observations in the data
-    n_flux_observations =
-        count(haskey.(Ref(model.reactions), string.(keys(cond_fluxes_dict))))
+    n_flux_observations = count(haskey.(Ref(model.reactions), string.(keys(cond_fluxes_dict))))
 
     # load the initial parameter values
-    reaction_isozymes =
-        deserialize(joinpath(config.model_path, condition, "reaction_isozymes_$variant.js"))
+    reaction_isozymes = deserialize(joinpath(config.model_path, condition, "reaction_isozymes_$variant.js"))
 
     # find the gene IDs of membrane proteins for the membrane bound
     membrane_gids = get_membrane_genes(model)

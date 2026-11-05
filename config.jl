@@ -136,6 +136,7 @@ vnat_config = (
     prot_mass_fraction = 0.458, # g/gDW
     metabolic_proteome_fraction = 0.3, # gprot/gprottotal
     flux_tol = 1e-3,
+    prune_flux_tol = 1e-3,
     unit_correction = 3600 * 1e-6,
     max_model_init_attempts = 50,
 )
@@ -264,6 +265,7 @@ ecoli_config = (
     prot_mass_fraction = 0.55, # g/gDW
     metabolic_proteome_fraction = 0.35, # gprot/gprottotal
     flux_tol = 1e-3,
+    prune_flux_tol = 1e-6,
     unit_correction = 3600 * 1e-6,
     max_model_init_attempts = 50,
 )

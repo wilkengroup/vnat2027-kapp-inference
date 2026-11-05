@@ -136,7 +136,7 @@ function prepare_minimal_model(; condition, optimizer, settings, config)
 
             # purge out all inactive reactions
             for (k, v) in sol.fluxes
-                abs(v) < config.flux_tol || continue
+                abs(v) < config.prune_flux_tol || continue
                 rid = string(k)
                 delete!(model.reactions, rid)
                 delete!(reaction_isozymes, rid)
