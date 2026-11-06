@@ -163,12 +163,6 @@ ecoli_conditions = [
     "pts2"
     "pts3"
     "pts4"
-    "Acetate"
-    # "Fructose"
-    "Glucose"
-    "Glycerol"
-    "Pyruvate"
-    "Succinate"
 ]
 
 """
@@ -200,8 +194,6 @@ ecoli_config = (
         "Succinate" => ["PFK", "PYK"],
     ),
     quirks_remove_reactions = [
-        # Some reactions that we know to be inactive in the environment
-        "PFL", # PFL - anaerobic
     ],
     test_carbon_source_lb = -20.0,
     carbon_sources = Dict(
@@ -250,7 +242,7 @@ ecoli_config = (
     kcat_prediction_quirks = Dict(),
     allowed_flux_error = 0.8, # pyruvate condition needs this
     default_expectable_kcat = 50, # used as a default for missing data
-    base_fluxes_csv = "data/intracellular_fluxes/ecoli/ecoli_consensus_fluxes.csv",
+    base_fluxes_csv = "data/intracellular_fluxes/ecoli/ecoli_fluxes.csv",
     base_fluxes_iterations = 1, # no Bayesian estimates
     minimal_model_cycle_checks = Dict(
         "FBP and PFK" => ["FBP", "PFK"],
