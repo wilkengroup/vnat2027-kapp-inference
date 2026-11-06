@@ -144,7 +144,7 @@ vnat_config = (
 ecoli_conditions = [
     "pgi1"
     "pgi2"
-    # "pgi3"
+    "pgi3"
     "pgi4"
     "pgi5"
     "pgi6"
@@ -155,7 +155,7 @@ ecoli_conditions = [
     "sdh1"
     "sdh2"
     "sdh3"
-    # "tpi1"
+    "tpi1"
     "tpi2"
     "tpi3"
     "tpi4"
@@ -250,7 +250,7 @@ ecoli_config = (
     kcat_prediction_quirks = Dict(),
     allowed_flux_error = 0.8, # pyruvate condition needs this
     default_expectable_kcat = 50, # used as a default for missing data
-    base_fluxes_csv = "data/intracellular_fluxes/ecoli/ecoli_fluxes.csv",
+    base_fluxes_csv = "data/intracellular_fluxes/ecoli/ecoli_consensus_fluxes.csv",
     base_fluxes_iterations = 1, # no Bayesian estimates
     minimal_model_cycle_checks = Dict(
         "FBP and PFK" => ["FBP", "PFK"],

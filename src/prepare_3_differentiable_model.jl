@@ -152,8 +152,7 @@ function prepare_diff_model(variant; condition, config, optimizer, settings, sav
     #
     # First, make a group of symbols (expressions) for parameterizing the
     # model.
-    parameter_symbols =
-        Dict(Symbol(rid) => Ex(Symbol(rid)) for rid in keys(reaction_isozymes))
+    parameter_symbols = Dict(Symbol(rid) => Ex(Symbol(rid)) for rid in keys(reaction_isozymes))
 
     # Initial values of parameters are taken from the known kcats (again,
     # only a single isozyme is considered, more isozymes shouldn't occur
