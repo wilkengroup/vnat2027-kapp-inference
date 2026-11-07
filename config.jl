@@ -163,6 +163,11 @@ ecoli_conditions = [
     "pts2"
     "pts3"
     "pts4"
+    "Glucose"
+    "Glycerol"
+    "Succinate"
+    "Acetate"
+    "Pyruvate"
 ]
 
 """

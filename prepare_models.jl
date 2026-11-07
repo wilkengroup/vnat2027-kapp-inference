@@ -30,10 +30,6 @@ function prep_model(model_name, condition; config)
     # need to reload a fresh model here, because the models get modified, cannot store it in the config
     if model_name == "ecoli"
         model = EscherichiaColi.build_model(simplify = true, rename_biomass = true)
-        # need to inject additional constraints here to prevent infeasible cycles that are possible from the base model (avoid modifying base model for reproducibility)
-        model.reactions["G3PD2"].lower_bound = 0 
-        model.reactions["VALTA"].upper_bound = 0 
-        model.reactions["VPAMTr"].lower_bound = 0
     elseif model_name == "vnat"
         model = VibrioNatriegens.build_model()
     else
