@@ -54,7 +54,10 @@ function prep_model(model_name, condition; config)
     nothing
 end
 
-available_configs = Dict("vnat" => vnat_config, "ecoli" => ecoli_config)
+available_configs = Dict(
+    "vnat" => vnat_config, 
+    "ecoli" => ecoli_config,  
+)
 
 function prepare_model_condition(model_name, condition)
     Random.seed!(2026)

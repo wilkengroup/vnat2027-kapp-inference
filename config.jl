@@ -9,7 +9,7 @@ A huge configuration object for the whole reconstruction and analysis for V. nat
 """
 vnat_config = (
     conditions = vn_all_conditions,
-    n_variants = 1000,
+    n_variants = 1000, 
     default_carbon_source = "EX_15903",
     transporters_to_keep = Dict(
         condition => [
