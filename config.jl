@@ -139,6 +139,7 @@ vnat_config = (
     prune_flux_tol = 1e-3,
     unit_correction = 3600 * 1e-6,
     max_model_init_attempts = 50,
+    allow_proteomic_sampling = true,
 )
 
 ecoli_conditions = [
@@ -265,4 +266,5 @@ ecoli_config = (
     prune_flux_tol = 1e-6,
     unit_correction = 3600 * 1e-6,
     max_model_init_attempts = 50,
+    allow_proteomic_sampling = false,
 )

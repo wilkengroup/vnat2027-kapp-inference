@@ -18,10 +18,26 @@ function prepare_omics_models(; condition, config)
         @rsubset!(qprot, :Condition == condition)
 
         # mass fraction for each protein from proteomics
-        qprot = @by qprot :Protein @astable begin
-            :MF = mean(:MassFraction)
+        if config.allow_proteomic_sampling
+            qprot = @by qprot :Protein begin
+                :v = var(log.(:MassFraction))
+                :m = mean(log.(:MassFraction))
+                :r = length(:MassFraction)
+            end
+            @rsubset!(qprot, !isnan(:v))
+            d0 = 4.0 # DoF, assume 4 replicates available (fine for vibrio data)
+            s0sq = median(qprot.v) * 1.44 # median across all proteins is biased low, correct 1.44 at R=3, 1.27 at R=4, be conservative here
+
+            @rtransform!(qprot, :s2m = (d0 * s0sq + (:r - 1) * :v) / (d0 + :r - 1))
+            @rtransform!(qprot, :MF = exp(:m .+ sqrt(:s2m / :r) .* rand(TDist(d0 + :r - 1))))
+
+            qprot.MF ./= sum(qprot.MF) # normalize
+        else
+            qprot = @by qprot :Protein @astable begin
+                :MF = mean(:MassFraction)
+            end
+            qprot.MF ./= sum(qprot.MF) # normalize
         end
-        qprot.MF ./= sum(qprot.MF) # normalize
 
         # the measurements are in nmol/gDW so we convert to mmol
         @rtransform!(
