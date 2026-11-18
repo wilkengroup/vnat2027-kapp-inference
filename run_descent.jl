@@ -231,7 +231,9 @@ be multiple replicates to avoid collisions with multiple threads)
 """
 function run(; replicate, condition, seed, variant, config)
 
-    @info "Run start!" num_threads replicate condition variant
+    @info "Run start!" num_threads replicate condition variant seed
+
+    Random.seed!(seed)
 
     kapp_lb = 0.05 # 1/s
     kapp_ub = 1e7 # 1/s

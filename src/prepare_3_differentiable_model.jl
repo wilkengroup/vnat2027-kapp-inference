@@ -19,13 +19,13 @@ differentiating it.
 function prepare_diff_model(variant; condition, seed, config, optimizer, settings, save_dir)
 
     # load the model variant and the associated proteome measurement
-    model = deserialize(joinpath(config.model_path, condition, "model_$variant.js"))
+    model = deserialize(joinpath(config.model_path, condition, string(seed),  "model_$variant.js"))
 
     massfd = deserialize(
-        joinpath(config.omics_path, condition, "proteome_massfracs_$variant.js"),
+        joinpath(config.omics_path, condition, string(seed), "proteome_massfracs_$variant.js"),
     )
     molfd = deserialize(
-        joinpath(config.omics_path, condition, "proteome_molefracs_$variant.js"),
+        joinpath(config.omics_path, condition, string(seed), "proteome_molefracs_$variant.js"),
     )
 
 
@@ -35,7 +35,7 @@ function prepare_diff_model(variant; condition, seed, config, optimizer, setting
     total_capacity = config.prot_mass_fraction * total_proteome_in_model * 1e6
 
     # load condition-specific data
-    cond_fluxes_dict = deserialize(joinpath(config.omics_path, condition, "fluxes_$variant.js"))
+    cond_fluxes_dict = deserialize(joinpath(config.omics_path, condition, string(seed), "fluxes_$variant.js"))
     mu = cond_fluxes_dict[:BIOMASS]
     delete!(cond_fluxes_dict, :BIOMASS)
 
@@ -43,7 +43,7 @@ function prepare_diff_model(variant; condition, seed, config, optimizer, setting
     n_flux_observations = count(haskey.(Ref(model.reactions), string.(keys(cond_fluxes_dict))))
 
     # load the initial parameter values
-    reaction_isozymes = deserialize(joinpath(config.model_path, condition, "reaction_isozymes_$variant.js"))
+    reaction_isozymes = deserialize(joinpath(config.model_path, condition, string(seed), "reaction_isozymes_$variant.js"))
 
     # find the gene IDs of membrane proteins for the membrane bound
     membrane_gids = get_membrane_genes(model)
