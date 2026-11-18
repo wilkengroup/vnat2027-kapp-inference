@@ -27,21 +27,25 @@ include("config.jl")
 const timeout_minutes = 10.0 # 10 minutes per problem seems sensible
 const termination_tolerance = 1e-8
 
-using Gurobi
-gurobi_config = Gurobi.Env(
-    Dict{String,Any}("NumericFocus" => 3, "OutputFlag" => 0, "ThreadLimit" => num_threads),
-)
-optimizer = () -> Gurobi.Optimizer(gurobi_config)
+const USE_GUROBI = false
 
-# optimizer = () -> begin
-#     model = Mosek.Optimizer()
+if USE_GUROBI
+    using Gurobi
+    gurobi_config = Gurobi.Env(
+        Dict{String,Any}("NumericFocus" => 3, "OutputFlag" => 0, "ThreadLimit" => num_threads),
+    )
+    optimizer = () -> Gurobi.Optimizer(gurobi_config)
+else
+    optimizer = () -> begin
+        model = Mosek.Optimizer()
 
-#     MOI.set(model, MOI.RawOptimizerAttribute("MSK_IPAR_LOG"), 0)
-#     MOI.set(model, MOI.RawOptimizerAttribute("MSK_IPAR_NUM_THREADS"), num_threads)
-#     MOI.set(model, MOI.RawOptimizerAttribute("MSK_DPAR_INTPNT_TOL_PATH"), 1e-7) # numeric stability (increase to 1e-6 if problems occur)
+        MOI.set(model, MOI.RawOptimizerAttribute("MSK_IPAR_LOG"), 0)
+        MOI.set(model, MOI.RawOptimizerAttribute("MSK_IPAR_NUM_THREADS"), num_threads)
+        MOI.set(model, MOI.RawOptimizerAttribute("MSK_DPAR_INTPNT_TOL_PATH"), 1e-7) # numeric stability (increase to 1e-6 if problems occur)
 
-#     return model
-# end
+        return model
+    end
+end
 
 """
 This optimizes and differentiates the given model at the optimum, for the
