@@ -2,12 +2,12 @@
 """
 Runs `prepare_diff_model` for all variants.
 """
-function prepare_diff_models(; condition, config, kwargs...)
-    save_dir = joinpath(config.diff_model_path, condition)
+function prepare_diff_models(; condition, seed, config, kwargs...)
+    save_dir = "$(config.diff_model_path)/$condition/$seed"
     mkpath(save_dir)
 
     for variant in string.(1:config.n_variants)
-        prepare_diff_model(variant; condition, config, save_dir, kwargs...)
+        prepare_diff_model(variant; condition, seed, config, save_dir, kwargs...)
     end
 end
 
@@ -16,7 +16,7 @@ end
 Take a minimal model with omics information and prepare all material for
 differentiating it.
 """
-function prepare_diff_model(variant; condition, config, optimizer, settings, save_dir)
+function prepare_diff_model(variant; condition, seed, config, optimizer, settings, save_dir)
 
     # load the model variant and the associated proteome measurement
     model = deserialize(joinpath(config.model_path, condition, "model_$variant.js"))
@@ -268,7 +268,7 @@ function prepare_diff_model(variant; condition, config, optimizer, settings, sav
             bound = nothing,
         )
 
-    @info "testing if loss model solves" condition variant
+    @info "testing if loss model solves" condition seed variant
     # check if everything is able to solve itself so far
     sol = D.optimized_values(
         enz,
@@ -279,7 +279,7 @@ function prepare_diff_model(variant; condition, config, optimizer, settings, sav
         settings,
     )
     isnothing(sol) &&
-        (@warn("descent is infeasible in model $condition/$variant"); return nothing)
+        (@warn("descent is infeasible in model $condition/$seed/$variant"); return nothing)
 
     # Finally we prepare the base for the differentiable model
     # construction

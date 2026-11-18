@@ -23,7 +23,7 @@ include("src/prepare_1_model_minimal.jl")
 include("src/prepare_2_serialize_omics.jl")
 include("src/prepare_3_differentiable_model.jl")
 
-function prep_model(model_name, condition; config)
+function prep_model(model_name, condition, seed; config)
     optimizer = Gurobi.Optimizer
     settings = []
 
@@ -36,19 +36,19 @@ function prep_model(model_name, condition; config)
         @error("No such model found.")
     end
 
-    @info "starting model prep" model_name condition config.n_variants
+    @info "starting model prep" model_name condition seed config.n_variants
 
-    @info "simplifying model base" condition
-    simplify_base_model(model; condition, config, optimizer, settings)
+    @info "simplifying model base" condition seed
+    simplify_base_model(model; condition, seed, config, optimizer, settings)
 
-    @info "preparing minimal models" condition
-    prepare_minimal_model(; condition, config, optimizer, settings)
+    @info "preparing minimal models" condition seed
+    prepare_minimal_model(; condition, seed, config, optimizer, settings)
 
-    @info "serializing omics" condition
-    prepare_omics_models(; condition, config)
+    @info "serializing omics" condition seed
+    prepare_omics_models(; condition, seed, config)
 
-    @info "preparing differentiable models" condition
-    prepare_diff_models(; condition, config, optimizer, settings)
+    @info "preparing differentiable models" condition seed
+    prepare_diff_models(; condition, seed, config, optimizer, settings)
 
     @info "done" condition
     nothing
@@ -59,16 +59,17 @@ available_configs = Dict(
     "ecoli" => ecoli_config,  
 )
 
-function prepare_model_condition(model_name, condition)
-    Random.seed!(2026)
+function prepare_model_condition(model_name, condition, seed)
+    Random.seed!(seed)
     config = available_configs[model_name]
-    prep_model(model_name, condition; config)
+    prep_model(model_name, condition, seed; config)
 end
 
 function prepare_all()
     for model_name in keys(available_configs)
         for condition in available_configs[model_name].conditions
-            prepare_model_condition(model_name, condition)
+            for seed in [202601:202603]
+            prepare_model_condition(model_name, condition, seed)
         end
     end
 end
