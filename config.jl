@@ -9,7 +9,7 @@ A huge configuration object for the whole reconstruction and analysis for V. nat
 """
 vnat_config = (
     conditions = vn_all_conditions,
-    n_variants = 1000,
+    n_variants = 1000, 
     default_carbon_source = "EX_15903",
     transporters_to_keep = Dict(
         condition => [
@@ -136,8 +136,10 @@ vnat_config = (
     prot_mass_fraction = 0.458, # g/gDW
     metabolic_proteome_fraction = 0.3, # gprot/gprottotal
     flux_tol = 1e-3,
+    prune_flux_tol = 1e-3,
     unit_correction = 3600 * 1e-6,
     max_model_init_attempts = 50,
+    allow_proteomic_sampling = true,
 )
 
 ecoli_conditions = [
@@ -162,13 +164,11 @@ ecoli_conditions = [
     "pts2"
     "pts3"
     "pts4"
-    "Acetate"
-    "Fructose"
-    "Galactose"
     "Glucose"
     "Glycerol"
-    "Pyruvate"
     "Succinate"
+    "Acetate"
+    "Pyruvate"
 ]
 
 """
@@ -191,8 +191,7 @@ ecoli_config = (
         CSV.File("data/transporter_simplification/ecoli/metabolic_transporters.csv")
     ],
     quirks_remove_reactions_in_condition = Dict(
-        # Acetate uptake does not happen through this pathway, fix it.
-        "Acetate" => ["PFK", "PYK", "ACKr", "PTAr"], # get rid of futile cycles below
+        "Acetate" => ["PFK", "PYK",], # get rid of futile cycles below
         "Glycerol" => ["PFK", "PPS"],
         "Glucose" => ["FBP", "PPS"],
         "Fructose" => ["PFK", "PPS"],
@@ -201,8 +200,6 @@ ecoli_config = (
         "Succinate" => ["PFK", "PYK"],
     ),
     quirks_remove_reactions = [
-        # Some reactions that we know to be inactive in the environment
-        "PFL", # PFL - anaerobic
     ],
     test_carbon_source_lb = -20.0,
     carbon_sources = Dict(
@@ -249,7 +246,7 @@ ecoli_config = (
     ),
     kcat_predictions = Dict(CSV.File("data/kinetics/ecoli/heckman_kmaxs.csv")),
     kcat_prediction_quirks = Dict(),
-    allowed_flux_error = 0.5, # pyruvate condition needs this
+    allowed_flux_error = 0.8, # pyruvate condition needs this
     default_expectable_kcat = 50, # used as a default for missing data
     base_fluxes_csv = "data/intracellular_fluxes/ecoli/ecoli_fluxes.csv",
     base_fluxes_iterations = 1, # no Bayesian estimates
@@ -264,8 +261,10 @@ ecoli_config = (
     ignore_flux_measurements = [],
     membrane_fraction = 0.12, #gprot/gprottotal
     prot_mass_fraction = 0.55, # g/gDW
-    metabolic_proteome_fraction = 0.3, # gprot/gprottotal
+    metabolic_proteome_fraction = 0.35, # gprot/gprottotal
     flux_tol = 1e-3,
+    prune_flux_tol = 1e-6,
     unit_correction = 3600 * 1e-6,
     max_model_init_attempts = 50,
+    allow_proteomic_sampling = false,
 )

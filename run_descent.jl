@@ -27,15 +27,21 @@ include("config.jl")
 const timeout_minutes = 10.0 # 10 minutes per problem seems sensible
 const termination_tolerance = 1e-8
 
-optimizer = () -> begin
-    model = Mosek.Optimizer()
+using Gurobi
+gurobi_config = Gurobi.Env(
+    Dict{String,Any}("NumericFocus" => 3, "OutputFlag" => 0, "ThreadLimit" => num_threads),
+)
+optimizer = () -> Gurobi.Optimizer(gurobi_config)
 
-    MOI.set(model, MOI.RawOptimizerAttribute("MSK_IPAR_LOG"), 0)
-    MOI.set(model, MOI.RawOptimizerAttribute("MSK_IPAR_NUM_THREADS"), num_threads)
-    MOI.set(model, MOI.RawOptimizerAttribute("MSK_DPAR_INTPNT_TOL_PATH"), 1e-7) # numeric stability (increase to 1e-6 if problems occur)
+# optimizer = () -> begin
+#     model = Mosek.Optimizer()
 
-    return model
-end
+#     MOI.set(model, MOI.RawOptimizerAttribute("MSK_IPAR_LOG"), 0)
+#     MOI.set(model, MOI.RawOptimizerAttribute("MSK_IPAR_NUM_THREADS"), num_threads)
+#     MOI.set(model, MOI.RawOptimizerAttribute("MSK_DPAR_INTPNT_TOL_PATH"), 1e-7) # numeric stability (increase to 1e-6 if problems occur)
+
+#     return model
+# end
 
 """
 This optimizes and differentiates the given model at the optimum, for the
@@ -223,15 +229,17 @@ end
 This runs a single optimization problem (on a condition variant, and there may
 be multiple replicates to avoid collisions with multiple threads)
 """
-function run(; replicate, condition, variant, config)
+function run(; replicate, condition, seed, variant, config)
 
-    @info "Run start!" num_threads replicate condition variant
+    @info "Run start!" num_threads replicate condition variant seed
+
+    Random.seed!(seed*replicate)
 
     kapp_lb = 0.05 # 1/s
     kapp_ub = 1e7 # 1/s
 
     # load the differentiable models
-    model_root = joinpath(config.diff_model_path, condition)
+    model_root = "$(config.diff_model_path)/$condition/$seed"
 
     enz_basic = deserialize(joinpath(model_root, "ecfbamodel_$variant.js"))
     parameter_values = deserialize(joinpath(model_root, "parametervalues_$variant.js"))
@@ -240,7 +248,7 @@ function run(; replicate, condition, variant, config)
     (_, _, _, parameters, _, _, _) = enz_kkt
 
     # make space for the outputs
-    save_dir = joinpath(config.results_path_base, string(replicate), "$condition-$variant")
+    save_dir = "$(config.results_path_base)/$condition/s$seed/v$variant/r$replicate"
     mkpath(save_dir)
 
     # initialize the values for optimization
@@ -303,14 +311,16 @@ end
 """
 Convenience array starter for `run`.
 """
-function run_many(; config, conditions, replicates = 1:1, variants = 1:1)
+function run_many(; config, conditions, replicates = 1:1, variants = 1:1, seeds=202601:202603)
     for replicate in replicates
         for condition in conditions
-            for variant in variants
-                try
-                    run(; replicate, condition, variant, config)
-                catch err
-                    @error "optimization failure detected" replicate condition variant err
+            for seed in seeds
+                for variant in variants
+                    try
+                        run(; replicate, condition, seed, variant, config)
+                    catch err
+                        @error "optimization failure detected" replicate condition seed variant err
+                    end
                 end
             end
         end

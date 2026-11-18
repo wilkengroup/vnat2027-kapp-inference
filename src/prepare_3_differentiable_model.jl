@@ -2,12 +2,12 @@
 """
 Runs `prepare_diff_model` for all variants.
 """
-function prepare_diff_models(; condition, config, kwargs...)
-    save_dir = joinpath(config.diff_model_path, condition)
+function prepare_diff_models(; condition, seed, config, kwargs...)
+    save_dir = "$(config.diff_model_path)/$condition/$seed"
     mkpath(save_dir)
 
     for variant in string.(1:config.n_variants)
-        prepare_diff_model(variant; condition, config, save_dir, kwargs...)
+        prepare_diff_model(variant; condition, seed, config, save_dir, kwargs...)
     end
 end
 
@@ -16,16 +16,16 @@ end
 Take a minimal model with omics information and prepare all material for
 differentiating it.
 """
-function prepare_diff_model(variant; condition, config, optimizer, settings, save_dir)
+function prepare_diff_model(variant; condition, seed, config, optimizer, settings, save_dir)
 
     # load the model variant and the associated proteome measurement
-    model = deserialize(joinpath(config.model_path, condition, "model_$variant.js"))
+    model = deserialize(joinpath(config.model_path, condition, string(seed),  "model_$variant.js"))
 
     massfd = deserialize(
-        joinpath(config.omics_path, condition, "proteome_massfracs_$variant.js"),
+        joinpath(config.omics_path, condition, string(seed), "proteome_massfracs_$variant.js"),
     )
     molfd = deserialize(
-        joinpath(config.omics_path, condition, "proteome_molefracs_$variant.js"),
+        joinpath(config.omics_path, condition, string(seed), "proteome_molefracs_$variant.js"),
     )
 
 
@@ -35,18 +35,15 @@ function prepare_diff_model(variant; condition, config, optimizer, settings, sav
     total_capacity = config.prot_mass_fraction * total_proteome_in_model * 1e6
 
     # load condition-specific data
-    cond_fluxes_dict =
-        deserialize(joinpath(config.omics_path, condition, "fluxes_$variant.js"))
+    cond_fluxes_dict = deserialize(joinpath(config.omics_path, condition, string(seed), "fluxes_$variant.js"))
     mu = cond_fluxes_dict[:BIOMASS]
     delete!(cond_fluxes_dict, :BIOMASS)
 
     # get the number of available flux observations in the data
-    n_flux_observations =
-        count(haskey.(Ref(model.reactions), string.(keys(cond_fluxes_dict))))
+    n_flux_observations = count(haskey.(Ref(model.reactions), string.(keys(cond_fluxes_dict))))
 
     # load the initial parameter values
-    reaction_isozymes =
-        deserialize(joinpath(config.model_path, condition, "reaction_isozymes_$variant.js"))
+    reaction_isozymes = deserialize(joinpath(config.model_path, condition, string(seed), "reaction_isozymes_$variant.js"))
 
     # find the gene IDs of membrane proteins for the membrane bound
     membrane_gids = get_membrane_genes(model)
@@ -155,8 +152,7 @@ function prepare_diff_model(variant; condition, config, optimizer, settings, sav
     #
     # First, make a group of symbols (expressions) for parameterizing the
     # model.
-    parameter_symbols =
-        Dict(Symbol(rid) => Ex(Symbol(rid)) for rid in keys(reaction_isozymes))
+    parameter_symbols = Dict(Symbol(rid) => Ex(Symbol(rid)) for rid in keys(reaction_isozymes))
 
     # Initial values of parameters are taken from the known kcats (again,
     # only a single isozyme is considered, more isozymes shouldn't occur
@@ -272,7 +268,7 @@ function prepare_diff_model(variant; condition, config, optimizer, settings, sav
             bound = nothing,
         )
 
-    @info "testing if loss model solves" condition variant
+    @info "testing if loss model solves" condition seed variant
     # check if everything is able to solve itself so far
     sol = D.optimized_values(
         enz,
@@ -283,7 +279,7 @@ function prepare_diff_model(variant; condition, config, optimizer, settings, sav
         settings,
     )
     isnothing(sol) &&
-        (@warn("descent is infeasible in model $condition/$variant"); return nothing)
+        (@warn("descent is infeasible in model $condition/$seed/$variant"); return nothing)
 
     # Finally we prepare the base for the differentiable model
     # construction

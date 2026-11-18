@@ -2,7 +2,7 @@
 """
 This generates many (`n_variants`) trial enzyme models.
 """
-function prepare_minimal_model(; condition, optimizer, settings, config)
+function prepare_minimal_model(; condition, seed, optimizer, settings, config)
 
     # kcats are saved in 1/s; we convert this to protein flux in umol/h (this
     # is to prevent various nasty scaling issues if we did mmol/h)
@@ -33,10 +33,10 @@ function prepare_minimal_model(; condition, optimizer, settings, config)
     )
 
     # prepare space for saving stuff
-    save_dir = "$(config.model_path)/$condition"
+    save_dir = "$(config.model_path)/$condition/$seed"
     mkpath(save_dir)
 
-    omics_save_dir = "$(config.omics_path)/$condition"
+    omics_save_dir = "$(config.omics_path)/$condition/$seed"
     mkpath(omics_save_dir)
 
     # try to generate n_variants of models
@@ -102,8 +102,7 @@ function prepare_minimal_model(; condition, optimizer, settings, config)
                 reaction_isozymes,
                 gene_product_molar_masses = config.gene_product_molar_masses,
                 capacity = Dict(
-                    :membrane =>
-                        (Symbol.(membrane_gids), total_cap * config.membrane_fraction),
+                    :membrane => (Symbol.(membrane_gids), total_cap * config.membrane_fraction),
                     :total => (Symbol.(all_gids), total_cap),
                 ),
             )
@@ -113,6 +112,7 @@ function prepare_minimal_model(; condition, optimizer, settings, config)
             #
             # (bnd can be negative so we need the minmax treatment)
             for (rid, bnd) in fd
+                haskey(ct.fluxes, Symbol(rid)) || continue
                 interval = bnd .* [1-config.allowed_flux_error, 1+config.allowed_flux_error]
                 ct.fluxes[Symbol(rid)].bound = C.Between(min(interval...), max(interval...))
             end
@@ -136,7 +136,7 @@ function prepare_minimal_model(; condition, optimizer, settings, config)
 
             # purge out all inactive reactions
             for (k, v) in sol.fluxes
-                abs(v) < config.flux_tol || continue
+                abs(v) < config.prune_flux_tol || continue
                 rid = string(k)
                 delete!(model.reactions, rid)
                 delete!(reaction_isozymes, rid)
