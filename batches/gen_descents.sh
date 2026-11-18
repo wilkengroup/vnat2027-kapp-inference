@@ -19,7 +19,7 @@ cat > desc-$cond-$seed.sbatch << EOBATCH
 #SBATCH -t 60
 
 vb=\$((SLURM_ARRAY_TASK_ID * 5 + 1))
-julia --project=. -e 'include("run_descent.jl"); run_many(config=vnat_config, conditions=["$cond"], variants='\$vb:\$((vb+4))', replicates=[1]);'
+julia --project=. -e 'include("run_descent.jl"); run_many(config=vnat_config, conditions=["$cond"], seeds=[$seed], variants='\$vb:\$((vb+4))', replicates=[1]);'
 EOBATCH
 done
 done
