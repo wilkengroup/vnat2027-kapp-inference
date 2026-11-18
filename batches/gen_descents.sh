@@ -15,7 +15,7 @@ cat > desc-$cond-$seed.sbatch << EOBATCH
 #SBATCH -p ffa
 #SBATCH -c 2
 #SBATCH -n 1
-#SBATCH --mem-per-cpu 8G
+#SBATCH --mem-per-cpu 5G
 #SBATCH -t 60
 
 vb=\$((SLURM_ARRAY_TASK_ID * 5 + 1))
