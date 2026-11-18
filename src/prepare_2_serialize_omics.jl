@@ -2,8 +2,8 @@
 """
 This simply glues proteomic measurements to the generated model variants
 """
-function prepare_omics_models(; condition, config)
-    save_dir = joinpath(config.omics_path, condition)
+function prepare_omics_models(; condition, seed, config)
+    save_dir = "$(config.omics_path)/$condition/$seed"
     mkpath(save_dir)
 
     masses = config.gene_product_molar_masses
@@ -11,7 +11,7 @@ function prepare_omics_models(; condition, config)
     for variant in string.(1:config.n_variants)
 
         # pop the model
-        model = deserialize(joinpath(config.model_path, condition, "model_$variant.js"))
+        model = deserialize("$(config.model_path)/$condition/$seed/model_$variant.js")
 
         # this is the proteomic measurement
         qprot = DataFrame(CSV.File(config.quantitative_proteomics_csv))

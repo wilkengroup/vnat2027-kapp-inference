@@ -229,7 +229,7 @@ end
 This runs a single optimization problem (on a condition variant, and there may
 be multiple replicates to avoid collisions with multiple threads)
 """
-function run(; replicate, condition, variant, config)
+function run(; replicate, condition, seed, variant, config)
 
     @info "Run start!" num_threads replicate condition variant
 
@@ -237,7 +237,7 @@ function run(; replicate, condition, variant, config)
     kapp_ub = 1e7 # 1/s
 
     # load the differentiable models
-    model_root = joinpath(config.diff_model_path, condition)
+    model_root = "$(config.diff_model_path)/$condition/$seed"
 
     enz_basic = deserialize(joinpath(model_root, "ecfbamodel_$variant.js"))
     parameter_values = deserialize(joinpath(model_root, "parametervalues_$variant.js"))
@@ -246,7 +246,7 @@ function run(; replicate, condition, variant, config)
     (_, _, _, parameters, _, _, _) = enz_kkt
 
     # make space for the outputs
-    save_dir = joinpath(config.results_path_base, string(replicate), "$condition-$variant")
+    save_dir = "$(config.results_path_base)/$condition/s$seed/v$variant/r$replicate"
     mkpath(save_dir)
 
     # initialize the values for optimization
@@ -309,14 +309,16 @@ end
 """
 Convenience array starter for `run`.
 """
-function run_many(; config, conditions, replicates = 1:1, variants = 1:1)
+function run_many(; config, conditions, replicates = 1:1, variants = 1:1, seeds=202601:202603)
     for replicate in replicates
         for condition in conditions
-            for variant in variants
-                try
-                    run(; replicate, condition, variant, config)
-                catch err
-                    @error "optimization failure detected" replicate condition variant err
+            for seed in seeds
+                for variant in variants
+                    try
+                        run(; replicate, condition, seed, variant, config)
+                    catch err
+                        @error "optimization failure detected" replicate condition seed variant err
+                    end
                 end
             end
         end

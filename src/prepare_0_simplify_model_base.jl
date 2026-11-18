@@ -9,7 +9,7 @@ Remove superfluous transporters.
 
 Prunes isozymes.
 """
-function simplify_base_model(model; condition, config, optimizer, settings)
+function simplify_base_model(model; condition, seed, config, optimizer, settings)
 
     # disable the default carbon source
     model.reactions[config.default_carbon_source].lower_bound = 0
@@ -97,10 +97,10 @@ function simplify_base_model(model; condition, config, optimizer, settings)
     carbon_source_rid = config.carbon_sources[condition]
     model.reactions[carbon_source_rid].lower_bound = config.test_carbon_source_lb
     sol = flux_balance_analysis(model; optimizer, settings)
-    isnothing(sol) && error("Producing a simplified model for $condition has failed.")
+    isnothing(sol) && error("Producing a simplified model for $condition/$seed has failed.")
     @info "$condition solves with objective: $(sol.objective)"
     model.reactions[carbon_source_rid].lower_bound = 0.0
 
-    mkpath("$(config.model_path)/$(condition)")
-    serialize("$(config.model_path)/$(condition)/simplified.js", model)
+    mkpath("$(config.model_path)/$condition/$seed")
+    serialize("$(config.model_path)/$condition/$seed/simplified.js", model)
 end

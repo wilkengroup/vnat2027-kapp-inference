@@ -2,7 +2,7 @@
 """
 This generates many (`n_variants`) trial enzyme models.
 """
-function prepare_minimal_model(; condition, optimizer, settings, config)
+function prepare_minimal_model(; condition, seed, optimizer, settings, config)
 
     # kcats are saved in 1/s; we convert this to protein flux in umol/h (this
     # is to prevent various nasty scaling issues if we did mmol/h)
@@ -33,10 +33,10 @@ function prepare_minimal_model(; condition, optimizer, settings, config)
     )
 
     # prepare space for saving stuff
-    save_dir = "$(config.model_path)/$condition"
+    save_dir = "$(config.model_path)/$condition/$seed"
     mkpath(save_dir)
 
-    omics_save_dir = "$(config.omics_path)/$condition"
+    omics_save_dir = "$(config.omics_path)/$condition/$seed"
     mkpath(omics_save_dir)
 
     # try to generate n_variants of models
