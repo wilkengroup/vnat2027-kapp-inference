@@ -3,6 +3,7 @@ import COBREXA as X
 import DifferentiableMetabolism as D
 import ConstraintTrees as C
 import NLSolversBase
+import Random
 
 using Serialization
 using COBREXA, JuMP
