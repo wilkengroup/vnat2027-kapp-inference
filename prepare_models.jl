@@ -68,7 +68,7 @@ end
 function prepare_all()
     for model_name in keys(available_configs)
         for condition in available_configs[model_name].conditions
-            for seed in [202601:202603]
+            for seed in 202601:202603
                 prepare_model_condition(model_name, condition, seed)
             end
         end
