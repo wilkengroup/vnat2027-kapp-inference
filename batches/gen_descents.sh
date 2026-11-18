@@ -10,6 +10,7 @@ cat > desc-$cond-$seed.sbatch << EOBATCH
 #!/bin/bash -l
 
 #SBATCH -J vnat-desc-$cond-$seed
+#SBATCH -a 0-199
 #SBATCH -o log/vnat-desc-$cond-$seed-%a-%j.log
 #SBATCH -p ffa
 #SBATCH -c 2
