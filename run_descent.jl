@@ -25,7 +25,7 @@ BLAS.set_num_threads(num_threads)
 
 include("config.jl")
 
-const timeout_minutes = 10.0 # 10 minutes per problem seems sensible
+const timeout_minutes = 20.0 # 20 minutes per problem seems sensible
 const termination_tolerance = 1e-8
 
 const USE_GUROBI = false
@@ -139,7 +139,8 @@ function cb(
 
     # get out the parameters and solve the problem with them to see where we're
     # at
-    parameter_values = Dict(k => exp(v) for (k, v) in zip(parameters, st.x))
+    # parameter_values = Dict(k => exp(v) for (k, v) in zip(parameters, st.x))
+        parameter_values = Dict(k => exp(v) for (k, v) in zip(parameters, pvs))
 
     # this is the "basic growth problem" to see how much the model can grow
     growth_solution = D.optimized_values(

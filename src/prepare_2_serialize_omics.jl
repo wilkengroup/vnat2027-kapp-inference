@@ -17,33 +17,8 @@ function prepare_omics_models(; condition, seed, config)
         qprot = DataFrame(CSV.File(config.quantitative_proteomics_csv))
         @rsubset!(qprot, :Condition == condition)
 
-        # mass fraction for each protein from proteomics
-        if config.allow_proteomic_sampling
-            qprot = @by qprot :Protein begin
-                :v = var(log.(:MassFraction))
-                :m = mean(log.(:MassFraction))
-                :r = length(:MassFraction)
-            end
-            @rsubset!(qprot, !isnan(:v))
-            d0 = 4.0 # prior's DoF (reasonable for vibrio data here)
-            s0sq = median(qprot.v) * 1.44 # median across all proteins is biased low, correct 1.44 at R=3, 1.27 at R=4, be conservative here
-
-            @rtransform!(qprot, :s2m = (d0 * s0sq + (:r - 1) * :v) / (d0 + :r - 1))
-            @rtransform!(qprot, :MF = exp(:m .+ sqrt(:s2m / :r) .* rand(TDist(d0 + :r - 1))))
-
-            qprot.MF ./= sum(qprot.MF) # normalize
-        else
-            qprot = @by qprot :Protein @astable begin
-                :MF = mean(:MassFraction)
-            end
-            qprot.MF ./= sum(qprot.MF) # normalize
-        end
-
-        # the measurements are in nmol/gDW so we convert to mmol
-        @rtransform!(
-            qprot,
-            :nmol_gdw = 1e6 * :MF * config.prot_mass_fraction / masses[:Protein]
-        )
+        # the mass and molefractions come pre-calculated from the sources
+        @rename!(qprot, :nmol_gdw = :MoleFraction, :MF = :MassFraction)
 
         # we select only the genes that were retained in the model variant we use
         gids = collect(keys(model.genes))

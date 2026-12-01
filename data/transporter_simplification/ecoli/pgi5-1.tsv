@@ -1,0 +1,27 @@
+RID,Name
+CO2tex,CO2 transport via diffusion (extracellular to periplasm)
+CO2tpp,CO2 transporter via diffusion (periplasm)
+EX_co2_e,CO2 exchange
+EX_for_e,Formate exchange
+EX_glc__D_e,D-Glucose exchange
+EX_h2o_e,H2O exchange
+EX_h_e,H+ exchange
+EX_nh4_e,Ammonia exchange
+EX_o2_e,O2 exchange
+EX_pi_e,Phosphate exchange
+EX_so4_e,Sulfate exchange
+FORtex,Formate transport via diffusion (extracellular to periplasm)
+FORtppi,Formate transport via diffusion (cytoplasm to periplasm)
+GLCptspp,D-glucose transport via PEP:Pyr PTS (periplasm)
+GLCtex_copy1,Glucose transport via diffusion (extracellular to periplasm)
+H2Otex,H2O transport via diffusion (extracellular to periplasm)
+H2Otpp,H2O transport via diffusion (periplasm)
+Htex,Proton transport via diffusion (extracellular to periplasm)
+NH4tex,Ammonia transport via diffusion (extracellular to periplasm)
+NH4tpp,Ammonia reversible transport (periplasm)
+O2tex,Oxygen transport via diffusion (extracellular to periplasm)
+O2tpp,O2 transport via diffusion (periplasm)
+PIt2rpp,Phosphate reversible transport via symport (periplasm)
+PItex,Phosphate transport via diffusion (extracellular to periplasm)
+SO4t2pp,Sulfate transport in via proton symport (periplasm to cytoplasm)
+SO4tex,Sulfate transport via diffusion (extracellular to periplasm)

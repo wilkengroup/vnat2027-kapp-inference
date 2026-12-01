@@ -30,9 +30,7 @@ function prepare_diff_model(variant; condition, seed, config, optimizer, setting
 
 
     # compute the total capacity in ug/gDW
-    # NB: this will overestimate total if small proteins are ignored
-    total_proteome_in_model = sum(get(massfd, Symbol(gid), 0) for gid in keys(model.genes))
-    total_capacity = config.prot_mass_fraction * total_proteome_in_model * 1e6
+    total_capacity = config.prot_mass_fraction * 0.25 * 1e6 # 0.25 is on average how much protein this minimal model represents, due to the way Heckman reported his proteomic data we cannot directly calculate this number
 
     # load condition-specific data
     cond_fluxes_dict = deserialize(joinpath(config.omics_path, condition, string(seed), "fluxes_$variant.js"))

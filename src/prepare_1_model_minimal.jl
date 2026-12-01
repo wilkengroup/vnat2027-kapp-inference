@@ -187,7 +187,7 @@ function prepare_minimal_model(; condition, seed, optimizer, settings, config)
         end
 
         if initializing_model_attempts >= config.max_model_init_attempts
-            @warn("Unable to find feasible initial conditions for variant: $kiter")
+            @warn("Unable to find feasible initial conditions for variant: $kiter and $condition")
         end
     end
 
