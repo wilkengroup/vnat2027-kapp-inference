@@ -2,9 +2,10 @@
 # These are all the e coli conditions
 
 ecoli_conditions = [
+    # "pgi3-1"
+    # "pgi3-2"
     "pgi1-1"
     "pgi2-1"
-    # "pgi3-1"
     "pgi4-1"
     "pgi5-1"
     "pgi6-1"
@@ -25,7 +26,6 @@ ecoli_conditions = [
     "pts4-1"
     "pgi1-2"
     "pgi2-2"
-    # "pgi3-2"
     "pgi4-2"
     "pgi5-2"
     "pgi6-2"
@@ -78,8 +78,11 @@ ecoli_config = (
         "Galactose" => ["FBP", "PPS"],
         "Pyruvate" => ["PFK", "PYK"],
         "Succinate" => ["PFK", "PYK"],
+        "sdh1-1" => ["GLYK",]
     ),
     quirks_remove_reactions = [
+        "QMO2"
+        "POX"
     ],
     test_carbon_source_lb = -20.0,
     carbon_sources = Dict(
