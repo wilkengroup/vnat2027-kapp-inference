@@ -16,8 +16,11 @@ conditions=(
     Glucose Glycerol Succinate Acetate Pyruvate
 )
 
+mkdir -p build_logs
+
 for cond in "${conditions[@]}"; do
-    julia --project=. -e "include(\"prepare_models.jl\"); prepare_model_condition(\"${cond}\");" &
+    julia --project=. -e "include(\"prepare_models.jl\"); prepare_model_condition(\"${cond}\");" \
+            > "build_logs/${cond}.log" 2>&1 &
 done
 
 wait

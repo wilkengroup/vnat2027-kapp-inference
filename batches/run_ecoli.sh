@@ -16,11 +16,11 @@ conditions=(
     Glucose Glycerol Succinate Acetate Pyruvate
 )
 
-mkdir -p logs
+mkdir -p run_logs
 
 for cond in "${conditions[@]}"; do
     julia --project=. -e "include(\"run_descent.jl\"); run_many(config=ecoli_config, conditions=[\"${cond}\"],)" \
-            > "logs/${cond}.log" 2>&1 &
+            > "run_logs/${cond}.log" 2>&1 &
 done
 
 wait
