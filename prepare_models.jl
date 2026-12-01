@@ -28,7 +28,7 @@ function prep_model(condition, seed; config)
     settings = []
 
     # need to reload a fresh model here, because the models get modified, cannot store it in the config
-    model = EscherichiaColi.build_model(simplify = true, rename_biomass = true)
+    model = EscherichiaColi.build_model(simplify = false, rename_biomass = true, simplify_biomass = true)
 
     @info "starting model prep" condition seed config.n_variants
 

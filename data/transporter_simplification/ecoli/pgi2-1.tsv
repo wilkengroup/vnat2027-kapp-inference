@@ -1,7 +1,13 @@
 RID,Name
+ACt2rpp,Acetate reversible transport via proton symport (periplasm)
+ACtex,Acetate transport via diffusion (extracellular to periplasm)
 CO2tex,CO2 transport via diffusion (extracellular to periplasm)
 CO2tpp,CO2 transporter via diffusion (periplasm)
+DALAt2pp,D-alanine transport in via proton symport (periplasm)
+EX_ac_e,Acetate exchange
 EX_co2_e,CO2 exchange
+EX_fe2_e,Fe2+ exchange
+EX_fe3_e,Fe3+ exchange
 EX_for_e,Formate exchange
 EX_glc__D_e,D-Glucose exchange
 EX_h2o_e,H2O exchange
@@ -10,17 +16,23 @@ EX_nh4_e,Ammonia exchange
 EX_o2_e,O2 exchange
 EX_pi_e,Phosphate exchange
 EX_so4_e,Sulfate exchange
-FORtex,Formate transport via diffusion (extracellular to periplasm)
-FORtppi,Formate transport via diffusion (cytoplasm to periplasm)
+FE2tex,Iron (II) transport via diffusion (extracellular to periplasm)
+FE3tex,Iron (III) transport via diffusion (extracellular to periplasm)
 GLCptspp,D-glucose transport via PEP:Pyr PTS (periplasm)
+GLCt2pp,D-glucose transport in via proton symport (periplasm)
 GLCtex_copy1,Glucose transport via diffusion (extracellular to periplasm)
 H2Otex,H2O transport via diffusion (extracellular to periplasm)
 H2Otpp,H2O transport via diffusion (periplasm)
 Htex,Proton transport via diffusion (extracellular to periplasm)
+K2L4Aabcpp,KDO(2)-lipid IV A transport via ABC system (periplasm)
+K2L4Aabctex,KDO(2)-lipid IV A transport via ABC system (periplasm to extracellular)
+MPTG,Murein polymerizing transglycosylase
 NH4tex,Ammonia transport via diffusion (extracellular to periplasm)
 NH4tpp,Ammonia reversible transport (periplasm)
 O2tex,Oxygen transport via diffusion (extracellular to periplasm)
 O2tpp,O2 transport via diffusion (periplasm)
+PE160abcpp,"Phosphatidylethanolamine transport via ABC system (n-C16:0, periplasm)"
+PE161abcpp,"Phosphatidylethanolamine transport via ABC system (n-C16:1, periplasm)"
 PIt2rpp,Phosphate reversible transport via symport (periplasm)
 PItex,Phosphate transport via diffusion (extracellular to periplasm)
 SO4t2pp,Sulfate transport in via proton symport (periplasm to cytoplasm)

@@ -4,7 +4,7 @@
 ecoli_conditions = [
     "pgi1-1"
     "pgi2-1"
-    "pgi3-1"
+    # "pgi3-1"
     "pgi4-1"
     "pgi5-1"
     "pgi6-1"
@@ -25,7 +25,7 @@ ecoli_conditions = [
     "pts4-1"
     "pgi1-2"
     "pgi2-2"
-    "pgi3-2"
+    # "pgi3-2"
     "pgi4-2"
     "pgi5-2"
     "pgi6-2"
