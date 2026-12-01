@@ -139,8 +139,7 @@ function cb(
 
     # get out the parameters and solve the problem with them to see where we're
     # at
-    # parameter_values = Dict(k => exp(v) for (k, v) in zip(parameters, st.x))
-        parameter_values = Dict(k => exp(v) for (k, v) in zip(parameters, pvs))
+    parameter_values = Dict(k => exp(v) for (k, v) in zip(parameters, st.x))
 
     # this is the "basic growth problem" to see how much the model can grow
     growth_solution = D.optimized_values(

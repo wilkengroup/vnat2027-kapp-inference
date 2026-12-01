@@ -48,16 +48,16 @@ function prep_model(condition, seed; config)
     nothing
 end
 
-function prepare_model_condition(condition, seed)
-    Random.seed!(seed)
+function prepare_model_condition(condition)
     config = ecoli_config
-    prep_model(condition, seed; config)
+    for seed in 202601:202603
+        Random.seed!(seed)
+        prep_model(condition, seed; config)
+    end
 end
 
 function prepare_all()
     for condition in ecoli_config.conditions
-        for seed in 202601:202603
-            prepare_model_condition(condition, seed)
-        end
+        prepare_model_condition(condition, seed)
     end
 end
