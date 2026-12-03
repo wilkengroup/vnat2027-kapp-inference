@@ -50,7 +50,7 @@ end
 
 function prepare_model_condition(condition)
     config = ecoli_config
-    for seed in 202601:202603
+    for seed in 202601:202630
         Random.seed!(seed)
         prep_model(condition, seed; config)
     end

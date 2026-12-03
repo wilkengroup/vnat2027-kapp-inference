@@ -316,7 +316,7 @@ end
 """
 Convenience array starter for `run`.
 """
-function run_many(; config, conditions, replicates = 1:1, variants = 1:1, seeds=202601:202603)
+function run_many(; config, conditions, replicates = 1:1, variants = 1:1, seeds=202601:202630)
     for replicate in replicates
         for condition in conditions
             for seed in seeds
