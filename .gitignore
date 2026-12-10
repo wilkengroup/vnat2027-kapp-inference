@@ -1,0 +1,15 @@
+Manifest.toml
+
+imgs/*
+
+parameter_estimation/*
+results_descent/*
+batches/*.sbatch
+
+best_fit_kapps.csv
+growth_rate_predictions.csv
+
+.*.swp
+
+misc/*
+

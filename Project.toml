@@ -1,0 +1,31 @@
+[deps]
+AbstractFBCModels = "5a4f3dfa-1789-40f8-8221-69268c29937c"
+COBREXA = "babc4406-5200-4a30-9033-bf5ae714c842"
+CSV = "336ed68f-0bac-5ca0-87d4-7b16caf5d00b"
+CliqueTrees = "60701a23-6482-424a-84db-faee86b9b1f8"
+ConstraintTrees = "5515826b-29c3-47a5-8849-8513ac836620"
+DataFrames = "a93c6f00-e57d-5684-b7b6-d8193f3e46c0"
+DataFramesMeta = "1313f7d8-7da2-5740-9ea0-a2ca25f37964"
+DifferentiableMetabolism = "9677e053-0fc1-49e6-98a8-2ad3a1525e54"
+Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
+EscherichiaColi = "935aa5a9-81a0-4315-bc93-c4846f8c0e5b"
+FastDifferentiation = "eb9bf01b-bf85-4b60-bf87-ee5de06c00be"
+Gurobi = "2e9cd046-0924-5485-92f1-d5272153d98b"
+JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
+JSONFBCModels = "475c1105-d6ed-49c1-9b32-c11adca6d3e8"
+JuMP = "4076af6c-e467-56ae-b986-b466b2749572"
+LineSearches = "d3d80556-e9d4-5f37-9878-2ab0fcc64255"
+Mosek = "6405355b-0ac2-5fba-af84-adbd65488c0e"
+MosekTools = "1ec41992-ff65-5c91-ac43-2df89e9693a4"
+NLSolversBase = "d41bc354-129a-5804-8e4c-c37616107c6c"
+Optim = "429524aa-4258-5aef-a3af-852621145aeb"
+Serialization = "9e88b42a-f829-5b0c-bbe9-9e923198166b"
+Statistics = "10745b16-79ce-11e8-11f9-7d13ad32a3b2"
+VibrioNatriegens = "77bc8a8b-a793-4fc4-98ef-9bd1d8b8270c"
+
+[sources]
+EscherichiaColi = {rev = "main", url = "https://github.com/wilkengroup/EscherichiaColi.git"}
+VibrioNatriegens = {rev = "main", url = "https://github.com/stelmo/VibrioNatriegens.git"}
+
+[compat]
+ConstraintTrees = "1.11.2"
